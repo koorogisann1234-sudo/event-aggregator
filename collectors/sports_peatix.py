@@ -155,10 +155,15 @@ def peatix(source: dict) -> Iterable[Candidate]:
         known = {r[0] for r in conn.execute("SELECT url FROM candidates WHERE source_id = 'peatix'")}
         known |= {r[0] for r in conn.execute("SELECT url FROM peatix_seen")}
     todo = [u for _, u in _sitemap_entries() if u not in known][:PEATIX_MAX_PAGES]
+    failures: list[str] = []
     for url in todo:
         try:
             ev = _parse_peatix(http.get(url, delay=http.crawl_delay(url)).text)
-        except Exception:
+        except Exception as e:
+            failures.append(f"{type(e).__name__}: {str(e)[:80]}")
+            if len(failures) >= 5 and len(failures) == todo.index(url) + 1:
+                # the first pages all failed: we are being refused, stop instead of hammering the site
+                raise RuntimeError(f"Peatix のページ取得が連続で失敗: {failures[0]}")
             continue
         with connect() as conn:  # remember out-of-area / online pages so they are not fetched again
             conn.execute("INSERT OR IGNORE INTO peatix_seen (url) VALUES (?)", (url,))

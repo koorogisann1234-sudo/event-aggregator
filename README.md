@@ -14,6 +14,17 @@
 3. GitHub Pages に公開
 4. 取得件数が0件・エラーの情報源があれば、実行を失敗扱いにする（GitHub からメールが届く）
 
+## Mac からの手動実行（スポーツエントリー・Peatix）
+
+この2つは GitHub Actions（クラウド）からのアクセスを拒否されるため、自動更新では飛ばしている（`config/sources.yaml` の `local_only`）。
+回避はせず、Mac から取得する。
+
+```bash
+git pull
+bash scripts/run_pipeline.sh          # Mac では local_only の情報源も動く（10分ほど）
+git add data/events.db && git commit -m "データ更新（手元）" && git push
+```
+
 ## 手作業（B: 本文を読む情報源）
 
 こくちーず・PR TIMES・都美術館・Web 検索の候補は、Claude Code で抽出する。

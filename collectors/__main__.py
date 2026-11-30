@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import os
 import pkgutil
 import sys
 from datetime import datetime, timezone
@@ -32,6 +33,9 @@ def run_source(source: dict) -> dict:
     fn = REGISTRY.get(source["id"])
     if fn is None:
         return {"status": "skip", "message": "collector not implemented yet (skip)"}
+    if source.get("local_only") and os.getenv("GITHUB_ACTIONS") == "true":
+        # The site refuses cloud IPs; we respect that instead of working around it.
+        return {"status": "skip", "message": "skip: クラウドからのアクセスを拒否されるため、Mac からの実行のみ"}
     found, error = [], None
     try:
         for c in fn(source):

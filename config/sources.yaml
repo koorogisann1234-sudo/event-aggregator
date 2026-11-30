@@ -55,6 +55,7 @@ sources:
     kind: web
     url: https://www.sportsentry.ne.jp/events/search
     rating: "○"
+    local_only: true   # returns 403 to cloud (GitHub Actions) IPs; run from the Mac only
     enabled: true
 
   - id: peatix
@@ -63,6 +64,7 @@ sources:
     url: https://peatix.com/sitemap.xml   # sitemap + schema.org microdata on event pages
     rating: "○"
     crawl_delay: 1
+    local_only: true   # event pages are refused from cloud (GitHub Actions) IPs; run from the Mac only
     enabled: true
 
   - id: web_search
