@@ -1,0 +1,80 @@
+# Keyword rules for the no-AI engine (C). First matching subcategory wins, top to bottom.
+# Matched against title + description. Genre ids must exist in genres.yaml.
+
+not_leisure_keywords: [相談, 説明会, 資格, 国家資格, 商談, 就活, 就職, インターン, 採用, キャリア, 資産運用, 株式投資, 株フェス, 営業, 起業, 副業, 集客, マーケティング, 経営, 補助金, 保育園体験, 検定, 研修, 介護, 家族会, はり・マッサージ, 養成講座, 健康講座, 緩和ケア, 保健所, 会員登録, 年度登録, 協会連盟登録, 団体登録, 個人登録, パスポート登録]
+
+subcategories:
+  fitness_race: [HYROX, ハイロックス, スパルタン, 障害物]
+  running: [マラソン, ランニング, ラン大会, トレラン, ウォーキング]
+  yoga: [ヨガ, ピラティス, 瞑想, マインドフルネス]
+  cycling: [サイクリング, 自転車, ロングライド, トライアスロン]
+  outdoor: [SUP, カヌー, ボルダリング, クライミング, 登山, ハイキング]
+  watching: [観戦, 試合, リーグ戦]
+  new_sports: [ピックルボール, モルック, ボッチャ, スケボー, スケートボード]
+  trial: [スポーツ体験, 体験会, スポ会, 運動教室, 体操]
+  food_fes: [フードフェス, 肉フェス, 餃子, ラーメン, カレー, グルメ, 料理会, 肉寿司, 食べ放題, 食べ飲み放題]
+  alcohol: [ビール, 日本酒, ワイン, 酒蔵, ウイスキー]
+  cafe_sweets: [コーヒー, カフェ, スイーツ, パン祭り, ベーカリー, チョコレート]
+  world_fes: [タイフェス, オクトーバーフェスト, 国際交流, 世界の]
+  department_store: [物産展, 駅弁, 催事]
+  cooking: [料理, クッキング, kitchen, キッチン, そば打ち, 発酵]
+  exhibition: [美術展, 企画展, 特別展, 展覧会, 絵画, 写真展, イラスト展, 作品展]
+  museum: [博物館, 科学館, 資料館, 郷土]
+  gallery: [ギャラリー, 個展, アートフェア, 現代アート]
+  immersive: [プロジェクションマッピング, イマーシブ, デジタルアート]
+  traditional: [歌舞伎, 能楽, 落語, 寄席, 伝統芸能, 和太鼓]
+  books: [文学, 古本, ブックフェア, 読み聞かせ, おはなし会, 絵本]
+  craft: [陶芸, レザー, ガラス, 金継ぎ, 工芸, 手作り, ものづくり, DIY]
+  japanese_culture: [茶道, 着付け, 書道, 座禅, 華道, 生け花]
+  farm_nature: [収穫, 田植え, 農業, キャンプ, 自然観察, 里山, 自然環境]
+  mystery: [謎解き, 脱出ゲーム, マーダーミステリー]
+  market: [マルシェ, 蚤の市, 骨董, 古着, フリーマーケット, フリマ]
+  sauna_wellness: [サウナ, 銭湯]
+  night: [天体観測, 星空, ナイトクルーズ, 屋形船, 夜市]
+  temple_shrine: [御開帳, 特別拝観, 縁日, 酉の市]
+  hobby_community: [ボードゲーム, 撮影会, 野鳥, 交流会, ドール, もくもく会, Meetup, ミートアップ]
+  vehicles: [鉄道, 車両基地, 空港, クラシックカー]
+  animals_nature: [譲渡会, 保護猫, 保護犬, ホタル, 紅葉, ライトアップ, ローズ, ROSE, バラ, 花まつり, フラワー, にゃん, 猫]
+  tech: [eスポーツ, e-スポーツ, ゲーム大会, ハッカソン, プログラミング, Python, Ruby, AI, WordPress, ロブロックス, Roblox, メタバース, XR]
+  learning: [コンサート, 語り部, まち歩き, 講座, 講演, セミナー, 勉強会, 公開講座, トーク, ワークショップ, 市民大学]
+
+# Rules engine never writes summaries from organiser text (copyright),
+# except for municipal open data, whose description is published as open data.
+summary_from_description_sources: [tokyo_opendata]
+
+# Target audience: people in their 20s-30s looking for hobbies.
+# Titles containing these are judged "off_target" (matched against the title only, so a marathon
+# whose description mentions a kids' race is kept).
+off_target_title_keywords:
+  - 子ども
+  - 子供
+  - こども
+  - キッズ
+  - 親子
+  - 小学生
+  - 中学生
+  - 中高生
+  - 幼児
+  - 保育
+  - ママ向け
+  - ママのため
+  - ママと
+  - パパ向け
+  - パパと
+  - 子育て
+  - 赤ちゃん
+  - ベビー
+  - シニア
+  - 高齢者
+  - 介護
+  - 障害者
+  - 福祉
+  - 当事者会
+  - 自助会
+  - 心が疲れた
+  - 生きづらさ
+  - 終活
+  - 婚活
+  - 恋活
+  - 合コン
+  - 出会い

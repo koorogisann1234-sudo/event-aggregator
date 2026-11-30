@@ -1,0 +1,80 @@
+# Sources to collect. See sources.md for the terms / robots.txt review behind each rating.
+# kind: rss | api | opendata | web_search
+# enabled: true for stage 1 (the "◎" sources + PR TIMES)
+sources:
+  - id: kokuchpro
+    name: こくちーずプロ
+    kind: rss
+    url: https://www.kokuchpro.com/events/new/.rss
+    rating: "◎"
+    enabled: true
+
+  - id: doorkeeper
+    name: Doorkeeper
+    kind: api
+    url: https://api.doorkeeper.jp/events
+    env: DOORKEEPER_TOKEN
+    rating: "◎"
+    enabled: true
+
+  - id: connpass
+    name: connpass
+    kind: api
+    url: https://connpass.com/api/v2/events/
+    env: CONNPASS_API_KEY   # API only: terms prohibit crawling/scraping
+    rating: "◎"
+    enabled: true
+
+  - id: tokyo_opendata
+    name: 東京都オープンデータ（東京ビッグサイト）
+    kind: opendata
+    url: https://catalog.data.metro.tokyo.lg.jp/
+    rating: "◎"
+    # Municipal (区市町村) event lists are administrative events -> out of scope for this site.
+    # Only datasets published by these organisations are used.
+    include_orgs: [東京ビッグサイト]
+    enabled: true
+
+  - id: tobikan
+    name: 東京都美術館
+    kind: rss
+    url: https://www.tobikan.jp/rss.xml
+    rating: "◎"
+    enabled: true
+
+  - id: prtimes
+    name: PR TIMES
+    kind: rss
+    url: https://prtimes.jp/index.rdf
+    rating: "◎"
+    role: discovery   # second-hand: verify on the official page before publishing
+    enabled: true
+
+  - id: sportsentry
+    name: スポーツエントリー
+    kind: web
+    url: https://www.sportsentry.ne.jp/events/search
+    rating: "○"
+    enabled: true
+
+  - id: peatix
+    name: Peatix
+    kind: web
+    url: https://peatix.com/sitemap.xml   # sitemap + schema.org microdata on event pages
+    rating: "○"
+    crawl_delay: 1
+    enabled: true
+
+  - id: web_search
+    name: Web 検索（Claude Code が検索して URL を追加）
+    kind: web_search
+    rating: "◎"
+    role: discovery
+    enabled: false   # not run by `python -m collectors`; use `--add-urls`
+
+  - id: x_api
+    name: X API
+    kind: api
+    rating: "○"
+    role: discovery
+    enabled: false

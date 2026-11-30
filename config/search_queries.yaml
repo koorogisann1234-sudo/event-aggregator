@@ -1,0 +1,17 @@
+# Web search queries for genres the feeds cover poorly (engine B: Claude Code runs these with its WebSearch tool).
+# {month} is replaced with the target months, e.g. "2026年12月 2027年1月".
+queries:
+  - {genre: fitness_race, q: "HYROX 日本 大会 {month}"}
+  - {genre: fitness_race, q: "障害物レース OCR 関東 {month}"}
+  - {genre: yoga, q: "屋外ヨガ イベント 東京 {month}"}
+  - {genre: food_fes, q: "フードフェス 東京 {month} 開催"}
+  - {genre: food_fes, q: "肉フェス 餃子フェス 首都圏 {month}"}
+  - {genre: alcohol, q: "クラフトビール 日本酒 イベント 東京 {month}"}
+  - {genre: cafe_sweets, q: "スイーツ コーヒー フェス 東京 {month}"}
+  - {genre: market, q: "蚤の市 マルシェ 東京 {month}"}
+  - {genre: mystery, q: "謎解き イベント 東京 {month} 開催"}
+  - {genre: sauna_wellness, q: "サウナ イベント 東京 {month}"}
+  - {genre: immersive, q: "イマーシブ 没入型 展示 東京 {month}"}
+  - {genre: night, q: "ライトアップ イルミネーション 東京 {month}"}
+  - {genre: open_lab, q: "一般公開 研究所 見学 首都圏 {month}"}
+  - {genre: temple_shrine, q: "特別公開 寺 東京 {month}"}

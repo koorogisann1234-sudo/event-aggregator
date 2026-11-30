@@ -1,0 +1,79 @@
+# Cheap keyword prefilters applied by collectors (before any AI call).
+# Final judgement (area, genre, is-it-an-event) happens in stage 2.
+
+# Text must mention one of these to count as "in the Tokyo area".
+area_keywords:
+  - 東京
+  - 都内
+  - 神奈川
+  - 横浜
+  - 川崎
+  - 鎌倉
+  - 埼玉
+  - さいたま
+  - 千葉
+  - 幕張
+  - 舞浜
+  - 渋谷
+  - 新宿
+  - 池袋
+  - 銀座
+  - 六本木
+  - 丸の内
+  - 日比谷
+  - 上野
+  - 浅草
+  - 表参道
+  - 原宿
+  - お台場
+  - 有明
+  - 豊洲
+  - 品川
+  - 代々木
+  - 二子玉川
+  - 吉祥寺
+  - 立川
+  - 八王子
+
+# PR TIMES: release must look like an event announcement.
+event_keywords:
+  - 開催
+  - イベント
+  - フェス
+  - フェスティバル
+  - 展覧会
+  - 企画展
+  - 特別展
+  - 体験
+  - ワークショップ
+  - ポップアップ
+  - マルシェ
+  - 大会
+  - レース
+  - 祭
+  - ライトアップ
+  - 期間限定
+
+# Drop when the title contains any of these (administrative / non-leisure items).
+exclude_title_keywords:
+  - 相談
+  - 検診
+  - 健診
+  - 審議会
+  - 委員会
+  - 説明会
+  - 職員募集
+  - 入札
+  - 休館
+  - 休止
+  - 中止
+  - 延期
+  - 選挙
+
+# Online-only events are out of scope.
+online_keywords:
+  - オンライン
+  - zoom
+  - Zoom
+  - ウェビナー
+  - 配信のみ

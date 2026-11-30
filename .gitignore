@@ -1,0 +1,20 @@
+# secrets
+.env
+
+# python
+.venv/
+__pycache__/
+*.pyc
+
+# build output
+sitegen/dist/
+
+# os
+.DS_Store
+
+# local working data (only data/events.db is published)
+data/*.db
+!data/events.db
+data/queue/
+data/compare/
+data/last_run.json

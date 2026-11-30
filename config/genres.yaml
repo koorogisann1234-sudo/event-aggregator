@@ -1,0 +1,69 @@
+# Genre taxonomy: category -> subcategories. IDs are used in the DB; labels are shown on the site.
+categories:
+  - id: sports
+    label: スポーツ・フィットネス
+    subcategories:
+      - {id: fitness_race, label: フィットネスレース, examples: [HYROX, スパルタンレース, 障害物レース]}
+      - {id: running, label: ランニング, examples: [マラソン, トレラン, ナイトラン]}
+      - {id: yoga, label: ヨガ・マインドフルネス, examples: [屋外ヨガ, SUPヨガ, 瞑想会]}
+      - {id: cycling, label: 自転車・トライアスロン, examples: [ロングライド, ヒルクライム]}
+      - {id: outdoor, label: アウトドア・アクティビティ, examples: [SUP, カヌー, ボルダリング, 登山]}
+      - {id: watching, label: 観戦, examples: [Jリーグ, Bリーグ, プロ野球, ラグビー, 格闘技]}
+      - {id: trial, label: 体験会・お試し, examples: [新スポーツ体験会, ジムの無料イベント]}
+      - {id: new_sports, label: ニュースポーツ, examples: [ピックルボール, モルック, スケボー教室]}
+
+  - id: gourmet
+    label: グルメ・ドリンク
+    subcategories:
+      - {id: food_fes, label: フードフェス, examples: [肉フェス, 餃子フェス, ラーメン, カレー]}
+      - {id: alcohol, label: お酒, examples: [クラフトビール, 日本酒, ワイン, 酒蔵開き]}
+      - {id: cafe_sweets, label: カフェ・スイーツ, examples: [コーヒーフェス, パン祭り, チョコレート]}
+      - {id: world_fes, label: 各国フェス, examples: [タイフェス, オクトーバーフェスト]}
+      - {id: department_store, label: 百貨店の催事, examples: [物産展, 駅弁大会]}
+      - {id: cooking, label: 料理体験, examples: [料理教室, そば打ち, 発酵ワークショップ]}
+
+  - id: art
+    label: アート・ミュージアム・カルチャー
+    subcategories:
+      - {id: exhibition, label: 美術展, examples: [企画展, 特別展]}
+      - {id: museum, label: 博物館・科学館, examples: [恐竜展, 特別展示]}
+      - {id: gallery, label: ギャラリー・現代アート, examples: [個展, アートフェア]}
+      - {id: night_museum, label: ナイトミュージアム, examples: [夜間開館]}
+      - {id: immersive, label: 没入型・デジタルアート, examples: [プロジェクションマッピング]}
+      - {id: traditional, label: 伝統芸能, examples: [歌舞伎, 能, 落語, 寄席]}
+      - {id: books, label: 文学・本, examples: [文学フリマ, ブックフェア, 古本市]}
+
+  - id: experience
+    label: 体験・ワークショップ
+    subcategories:
+      - {id: craft, label: ものづくり, examples: [陶芸, レザークラフト, ガラス, 金継ぎ]}
+      - {id: japanese_culture, label: 和文化, examples: [茶道, 着付け, 書道, 座禅]}
+      - {id: farm_nature, label: 農業・自然, examples: [収穫体験, 田植え, キャンプ]}
+      - {id: learning, label: 学び・トーク, examples: [公開講座, トークイベント]}
+
+  - id: unique
+    label: 変わり種
+    subcategories:
+      - {id: open_lab, label: 研究所・施設の一般公開, examples: [JAXA, 理研, 大学, 官公庁]}
+      - {id: factory_tour, label: 工場見学・社会科見学, examples: [ビール工場, 地下神殿]}
+      - {id: mystery, label: 謎解き・体験型エンタメ, examples: [リアル脱出ゲーム, マーダーミステリー, イマーシブシアター]}
+      - {id: market, label: マーケット・蚤の市, examples: [骨董市, 古着市, レコードフェア, マルシェ]}
+      - {id: sauna_wellness, label: サウナ・ウェルネス, examples: [サウナイベント, テントサウナ, 銭湯]}
+      - {id: night, label: 夜の体験, examples: [天体観測, ナイトクルーズ, 屋形船, 夜市]}
+      - {id: temple_shrine, label: 寺社の特別公開, examples: [御開帳, 特別拝観, 縁日]}
+      - {id: hobby_community, label: 趣味のコミュニティ, examples: [ボードゲーム会, 撮影会, 野鳥観察]}
+      - {id: vehicles, label: 乗り物, examples: [車両基地公開, 空港イベント, クラシックカー]}
+      - {id: animals_nature, label: 動物・季節の自然, examples: [保護猫譲渡会, ホタル, 紅葉ライトアップ]}
+      - {id: tech, label: eスポーツ・テック, examples: [ゲーム大会, ハッカソン, メイカーフェア]}
+
+# Cross-cutting tags (any number per event)
+tags:
+  price: [free, under_3000, over_3000]
+  style: [watch, join, compete]
+  with: [solo_ok, friends, couple, kids]
+  level: [beginner, experienced]
+  time: [weekday_night, weekend, early_morning]
+  place: [indoor, outdoor]
+  entry: [no_reservation, reservation, lottery]
+
+areas: [tokyo_23, tokyo_tama, kanagawa, saitama, chiba]
