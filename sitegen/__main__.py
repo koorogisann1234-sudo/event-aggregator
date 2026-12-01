@@ -124,6 +124,23 @@ def _group_series(events: list[dict]) -> list[dict]:
     return out
 
 
+ICONS = HERE / "static" / "icons"  # Lucide (ISC license, see static/icons/LICENSE)
+CATEGORY_ICONS = {"sports": "dumbbell", "gourmet": "utensils", "art": "palette",
+                  "experience": "scissors", "unique": "telescope", "other": "circle-dot"}
+
+
+def _icon_sprite() -> str:
+    """Inline every icon once as <symbol id="i-name">; cards reference them with <use>."""
+    import re
+    symbols = []
+    for f in sorted(ICONS.glob("*.svg")):
+        body = re.search(r"<svg[^>]*>(.*)</svg>", f.read_text(encoding="utf-8"), re.S)[1]
+        body = re.sub(r">\s+<", "><", body.strip())
+        symbols.append(f'<symbol id="i-{f.stem}" viewBox="0 0 24 24">{body}</symbol>')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" style="display:none" fill="none" stroke="currentColor" '
+            'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + "".join(symbols) + "</svg>")
+
+
 def build() -> Path:
     init_db()
     today = datetime.now(JST).date()
@@ -144,6 +161,8 @@ def build() -> Path:
         today_label=_fmt(today),
         built_at=datetime.now(JST).strftime("%Y-%m-%d %H:%M"),
         sources=sorted({e["source"] for e in events}),
+        icon_sprite=_icon_sprite(),
+        cat_icons=CATEGORY_ICONS,
     )
     if DIST.exists():
         shutil.rmtree(DIST)

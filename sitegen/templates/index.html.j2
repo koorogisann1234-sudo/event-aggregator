@@ -5,9 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>首都圏イベントまとめ｜20代・30代の週末の趣味さがし</title>
   <meta name="description" content="20代・30代の週末や仕事帰りの趣味さがしに。東京・神奈川・埼玉・千葉のスポーツ、グルメ、体験、アートのイベントを各サイトから集めています。{{ events|length }}件掲載。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
   <link rel="stylesheet" href="static/style.css">
 </head>
 <body>
+{% macro ic(name) %}<svg class="ic" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+{{ icon_sprite|safe }}
 <header class="site-header">
   <div class="wrap">
     <h1 class="logo">首都圏イベントまとめ</h1>
@@ -28,7 +33,7 @@
     <div class="row cats" aria-label="ジャンル">
       <button class="chip is-on" data-cat="all">すべてのジャンル</button>
       {% for c in categories if c.count %}
-      <button class="chip cat-{{ c.id }}" data-cat="{{ c.id }}">{{ c.label }} <span class="n">{{ c.count }}</span></button>
+      <button class="chip cat-{{ c.id }}" data-cat="{{ c.id }}">{{ ic(cat_icons[c.id]) }}{{ c.label }} <span class="n">{{ c.count }}</span></button>
       {% endfor %}
     </div>
     <div class="row more">
@@ -43,7 +48,7 @@
       <label class="toggle"><input type="checkbox" data-tag="solo_ok"> ひとりでOK</label>
       <label class="toggle"><input type="checkbox" data-tag="beginner"> 初心者歓迎</label>
       <label class="toggle"><input type="checkbox" data-tag="weekday_night"> 平日夜</label>
-      <input id="q" class="search" type="search" placeholder="キーワード（例: マラソン、日本酒、上野）" aria-label="キーワード">
+      <label class="search-box">{{ ic("search") }}<input id="q" class="search" type="search" placeholder="キーワード（例: マラソン、日本酒、上野）" aria-label="キーワード"></label>
     </div>
   </div>
 </section>
@@ -57,18 +62,18 @@
         data-tags="{{ e.tags|join(' ') }}{% if e.free %} free{% endif %}"
         data-text="{{ (e.title ~ ' ' ~ e.venue ~ ' ' ~ e.subcategory_label ~ ' ' ~ e.summary)|lower }}">
       <div class="card-top">
-        <span class="date{% if e.ongoing %} is-ongoing{% endif %}">{{ e.date_label }}</span>
-        <span class="genre">{{ e.subcategory_label or e.category_label }}</span>
+        <span class="date{% if e.ongoing %} is-ongoing{% endif %}">{{ ic("calendar") }}{{ e.date_label }}</span>
+        <span class="genre">{{ ic(cat_icons[e.category]) }}{{ e.subcategory_label or e.category_label }}</span>
       </div>
       <h2 class="title"><a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a></h2>
-      <p class="place">{% if e.venue %}{{ e.venue|truncate(40, True, '…') }}{% endif %}{% if e.area_label %}<span class="area">{{ e.area_label }}</span>{% endif %}</p>
-      {% if e.time or e.price %}<p class="facts">{% if e.time %}<span>🕒 {{ e.time|truncate(36, True, '…') }}</span>{% endif %}{% if e.price %}<span>💴 {{ e.price|truncate(24, True, '…') }}</span>{% endif %}</p>{% endif %}
+      <p class="place">{{ ic("map-pin") }}{% if e.venue %}{{ e.venue|truncate(40, True, '…') }}{% endif %}{% if e.area_label %}<span class="area">{{ e.area_label }}</span>{% endif %}</p>
+      {% if e.time or e.price %}<p class="facts">{% if e.time %}<span>{{ ic("clock") }}{{ e.time|truncate(36, True, '…') }}</span>{% endif %}{% if e.price %}<span>{{ ic("wallet") }}{{ e.price|truncate(24, True, '…') }}</span>{% endif %}</p>{% endif %}
       {% if e.summary %}<p class="summary">{{ e.summary }}</p>{% endif %}
       {% if e.tag_labels %}<ul class="tags">{% for t in e.tag_labels %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
       <p class="foot">
         <span>情報源: {{ e.source }}</span>
         {% if not e.verified %}<span class="unverified" title="主催者の公式ページを確認できていません">未確認</span>{% endif %}
-        <a class="go" href="{{ e.url }}" target="_blank" rel="noopener">公式ページ →</a>
+        <a class="go" href="{{ e.url }}" target="_blank" rel="noopener">公式ページ{{ ic("arrow-up-right") }}</a>
       </p>
     </li>
     {% endfor %}

@@ -28,7 +28,7 @@
 * { box-sizing: border-box; }
 body {
   margin: 0; background: var(--bg); color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+  font-family: "Outfit", "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
   line-height: 1.6; -webkit-font-smoothing: antialiased;
 }
 a { color: inherit; }
@@ -36,7 +36,7 @@ a { color: inherit; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 .site-header { padding: 28px 0 16px; }
-.logo { margin: 0; font-size: 1.6rem; letter-spacing: .02em; }
+.logo { margin: 0; font-size: 1.6rem; letter-spacing: .02em; font-weight: 700; }
 .lead { margin: 4px 0 0; color: var(--muted); font-size: .95rem; }
 .meta { margin: 6px 0 0; color: var(--muted); font-size: .85rem; }
 .meta strong { color: var(--accent); font-size: 1.05rem; }
@@ -61,7 +61,16 @@ button { font: inherit; cursor: pointer; }
   font: inherit; font-size: .9rem; border: 1px solid var(--line); border-radius: 10px;
   background: var(--surface); color: var(--text); padding: 6px 10px;
 }
-.search { flex: 1 1 220px; min-width: 0; }
+.search-box { flex: 1 1 220px; min-width: 0; position: relative; display: flex; }
+.search-box .ic { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+.search { flex: 1; min-width: 0; padding-left: 32px; }
+
+/* Lucide icons (sprite inlined by sitegen) */
+.ic { width: 1em; height: 1em; flex: none; vertical-align: -0.125em;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chip .ic { margin-right: 4px; }
+.card-top .ic, .place .ic, .facts .ic { margin-right: 4px; opacity: .75; }
+.go .ic { margin-left: 2px; }
 .toggle { display: inline-flex; align-items: center; gap: 4px; font-size: .9rem; white-space: nowrap; }
 
 .result-count { color: var(--muted); font-size: .9rem; margin: 14px 0 8px; }
@@ -81,7 +90,7 @@ button { font: inherit; cursor: pointer; }
 .chip.cat-experience.is-on, .chip.cat-unique.is-on { background: var(--c); border-color: var(--c); color: #fff; }
 
 .card-top { display: flex; justify-content: space-between; gap: 8px; font-size: .82rem; }
-.date { font-weight: 700; }
+.date { font-weight: 700; font-family: "Outfit", "Zen Kaku Gothic New", sans-serif; }
 .date.is-ongoing { color: var(--ongoing); }
 .genre { color: var(--c); font-weight: 600; text-align: right; }
 .title { margin: 0; font-size: 1.02rem; line-height: 1.45; }
