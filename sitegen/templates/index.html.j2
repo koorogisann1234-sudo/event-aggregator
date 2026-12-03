@@ -3,92 +3,193 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f2f4f7">
   <title>首都圏イベントまとめ｜20代・30代の週末の趣味さがし</title>
   <meta name="description" content="20代・30代の週末や仕事帰りの趣味さがしに。東京・神奈川・埼玉・千葉のスポーツ、グルメ、体験、アートのイベントを各サイトから集めています。{{ events|length }}件掲載。">
+  {# Share card for LINE / X / Facebook. The image is made from sitegen/og-image.html. #}
+  <link rel="canonical" href="{{ site_url }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="首都圏イベントまとめ">
+  <meta property="og:title" content="首都圏イベントまとめ｜今週末、どこ行く？">
+  <meta property="og:description" content="東京・神奈川・埼玉・千葉のスポーツ、グルメ、アート、体験のイベントを毎日まとめて掲載。いま{{ events|length }}件。">
+  <meta property="og:url" content="{{ site_url }}">
+  <meta property="og:image" content="{{ site_url }}static/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="ja_JP">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
-  <link rel="stylesheet" href="static/style.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="static/style.css?v={{ build_id }}">
 </head>
 <body>
 {% macro ic(name) %}<svg class="ic" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
 {{ icon_sprite|safe }}
-<header class="site-header">
-  <div class="wrap">
-    <h1 class="logo">首都圏イベントまとめ</h1>
-    <p class="lead">20代・30代の週末や仕事帰りの趣味さがしに。スポーツ・グルメ・体験・アートのイベントを、各サイトから集めてまとめています。</p>
-    <p class="meta">掲載 <strong>{{ events|length }}</strong> 件 ・ 更新 {{ built_at }}</p>
-  </div>
+
+{# 白い一覧: rules in DESIGN.md. Earlier looks (plan E, navy night board) are kept in sitegen/theme_drafts/. #}
+<header class="topbar">
+  <p class="brand"><span class="brand-mark" aria-hidden="true"></span>首都圏イベントまとめ</p>
+  <p class="updated">{{ built_at }} 更新</p>
 </header>
 
-<section class="filters" aria-label="絞り込み">
-  <div class="wrap">
-    <div class="row when" role="tablist" aria-label="時期">
-      <button class="pill is-on" data-when="all">すべて</button>
-      <button class="pill" data-when="today">今日</button>
-      <button class="pill" data-when="weekend">今週末</button>
-      <button class="pill" data-when="nextweek">来週</button>
-      <button class="pill" data-when="month">30日以内</button>
-    </div>
-    <div class="row cats" aria-label="ジャンル">
-      <button class="chip is-on" data-cat="all">すべてのジャンル</button>
-      {% for c in categories if c.count %}
-      <button class="chip cat-{{ c.id }}" data-cat="{{ c.id }}">{{ ic(cat_icons[c.id]) }}{{ c.label }} <span class="n">{{ c.count }}</span></button>
-      {% endfor %}
-    </div>
-    <div class="row more">
-      <label class="select">
-        <span class="sr-only">エリア</span>
-        <select id="area">
-          <option value="all">すべてのエリア</option>
-          {% for a in areas if a.count %}<option value="{{ a.id }}">{{ a.label }}（{{ a.count }}）</option>{% endfor %}
-        </select>
-      </label>
-      <label class="toggle"><input type="checkbox" data-tag="free"> 無料</label>
-      <label class="toggle"><input type="checkbox" data-tag="solo_ok"> ひとりでOK</label>
-      <label class="toggle"><input type="checkbox" data-tag="beginner"> 初心者歓迎</label>
-      <label class="toggle"><input type="checkbox" data-tag="weekday_night"> 平日夜</label>
-      <label class="search-box">{{ ic("search") }}<input id="q" class="search" type="search" placeholder="キーワード（例: マラソン、日本酒、上野）" aria-label="キーワード"></label>
-    </div>
-  </div>
-</section>
 
-<main class="wrap">
-  <p class="result-count" id="count" aria-live="polite"></p>
-  <ol class="cards" id="cards">
-    {% for e in events %}
-    <li class="card cat-{{ e.category }}"
-        data-start="{{ e.start }}" data-end="{{ e.end }}" data-ranges="{{ e.ranges|join(' ') }}" data-cat="{{ e.category }}" data-area="{{ e.area }}"
-        data-tags="{{ e.tags|join(' ') }}{% if e.free %} free{% endif %}"
-        data-text="{{ (e.title ~ ' ' ~ e.venue ~ ' ' ~ e.subcategory_label ~ ' ' ~ e.summary)|lower }}">
-      <div class="card-top">
-        <span class="date{% if e.ongoing %} is-ongoing{% endif %}">{{ ic("calendar") }}{{ e.date_label }}</span>
-        <span class="genre">{{ ic(cat_icons[e.category]) }}{{ e.subcategory_label or e.category_label }}</span>
-      </div>
-      <h2 class="title"><a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a></h2>
-      <p class="place">{{ ic("map-pin") }}{% if e.venue %}{{ e.venue|truncate(40, True, '…') }}{% endif %}{% if e.area_label %}<span class="area">{{ e.area_label }}</span>{% endif %}</p>
-      {% if e.time or e.price %}<p class="facts">{% if e.time %}<span>{{ ic("clock") }}{{ e.time|truncate(36, True, '…') }}</span>{% endif %}{% if e.price %}<span>{{ ic("wallet") }}{{ e.price|truncate(24, True, '…') }}</span>{% endif %}</p>{% endif %}
-      {% if e.summary %}<p class="summary">{{ e.summary }}</p>{% endif %}
-      {% if e.tag_labels %}<ul class="tags">{% for t in e.tag_labels %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
-      <p class="foot">
-        <span>情報源: {{ e.source }}</span>
-        {% if not e.verified %}<span class="unverified" title="主催者の公式ページを確認できていません">未確認</span>{% endif %}
-        <a class="go" href="{{ e.url }}" target="_blank" rel="noopener">公式ページ{{ ic("arrow-up-right") }}</a>
-      </p>
-    </li>
-    {% endfor %}
-  </ol>
-  <p class="empty" id="empty" hidden>条件に合うイベントがありません。条件をゆるめてみてください。</p>
-  <div class="more-wrap"><button class="load-more" id="loadMore" hidden>もっと見る</button></div>
-</main>
+<div class="wrap layout narrow with-side">
+  <div class="main-col">
+    <div class="intro">
+      <h1 class="hero-title">今週末、<br class="sp">どこ行く？</h1>
+      <p class="hero-meta"><span class="led" aria-hidden="true"></span>いま <strong>{{ events|length }}</strong> 件のイベントを掲載しています</p>
+      <p class="hero-lead">東京・神奈川・埼玉・千葉で開かれるスポーツ、グルメ、アート、体験のイベントを、いろいろなサイトから集めています。</p>
+    </div>
+
+    {# Phones and tablets: this weekend's picks as a sideways strip (wide screens have them in the right column). #}
+    {% if picks["items"] %}
+    <section class="picks-strip" aria-label="今週末のおすすめ">
+      <h2 class="strip-h">今週末のおすすめ<span class="side-sub">{{ picks["sat"] }}・{{ picks["sun"] }}</span></h2>
+      <ol class="strip">
+        {% for p in picks["items"] %}
+        <li class="strip-card cat-{{ p.category }}"><a href="{{ p.url }}" target="_blank" rel="noopener">
+          {% if p.photo %}<img src="static/photos/{{ p.photo }}" alt="" loading="lazy" width="480" height="320">{% endif %}
+          <span class="strip-body">
+            <span class="pick-meta"><span class="pick-dot" aria-hidden="true"></span>{{ p.genre }}<span class="pick-day">{{ p.day }}</span></span>
+            <span class="pick-title">{{ p.title }}</span>
+          </span>
+        </a></li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    <main class="timetable">
+      {# All filters in one place, right above the list. Genre and conditions are multi-select chips that light up. #}
+      <section class="quickbar" id="quickbar" aria-label="絞り込み">
+        {# Phones: the filters can be folded away; the folded bar still shows what is chosen. #}
+        <button type="button" class="qb-toggle" id="qbToggle" aria-expanded="true" aria-controls="qbBody">
+          <span class="qb-t">{{ ic("search") }}絞り込み</span><span class="qb-sum" id="qbSum"></span><span class="qb-caret" aria-hidden="true"></span>
+        </button>
+        <div class="qb-body" id="qbBody">
+        <div class="qb-search">
+          <label class="search-box">{{ ic("search") }}<input id="q" class="search" type="search" placeholder="キーワード（例: マラソン、日本酒、上野）" aria-label="キーワード"></label>
+          <label class="select">
+            <span class="sr-only">エリア</span>
+            <select id="area">
+              <option value="all">すべてのエリア（1都3県）</option>
+              {% for a in areas if a.count %}<option value="{{ a.id }}">{{ a.label }}（{{ a.count }}）</option>{% endfor %}
+            </select>
+          </label>
+        </div>
+        <p class="f-label">ジャンル<span class="f-hint">複数OK</span></p>
+        <div class="lines-row" role="group" aria-label="ジャンル（複数選択できます）">
+          <button type="button" class="chip line-btn is-on" data-genre-all aria-pressed="true"><span class="ck" aria-hidden="true"></span><span class="dot dot-all" aria-hidden="true"></span><span class="name">すべて</span></button>
+          {% for c in categories if c.count %}
+          <button type="button" class="chip line-btn cat-{{ c.id }}" data-genre="{{ c.id }}" aria-pressed="false"><span class="ck" aria-hidden="true"></span><span class="dot" aria-hidden="true">{{ ic(cat_icons[c.id]) }}</span><span class="name">{{ c.label }}</span><span class="n">{{ c.count }}</span></button>
+          {% endfor %}
+        </div>
+        {# Period: one at a time, tap again to turn it off. Month buttons are relabelled by app.js from the viewer's date. #}
+        <p class="f-label">時期<span class="f-hint">1つだけ・もう一度押すと外れる</span></p>
+        <div class="when" role="group" aria-label="時期">
+          <button type="button" class="chip pill" data-when="today" aria-pressed="false"><span class="ck" aria-hidden="true"></span>今日<span class="n"></span></button>
+          <button type="button" class="chip pill" data-when="week" aria-pressed="false"><span class="ck" aria-hidden="true"></span>今週<span class="n"></span></button>
+          <button type="button" class="chip pill" data-when="thismonth" aria-pressed="false"><span class="ck" aria-hidden="true"></span><span><span class="num">{{ today.month }}</span>月</span><span class="n"></span></button>
+          <button type="button" class="chip pill" data-when="nextmonth" aria-pressed="false"><span class="ck" aria-hidden="true"></span><span><span class="num">{{ today.month % 12 + 1 }}</span>月</span><span class="n"></span></button>
+          <span class="custom-wrap">
+            <button type="button" class="chip pill" data-when="custom" aria-pressed="false" aria-expanded="false" aria-controls="calPanel"><span class="ck" aria-hidden="true"></span><span id="customLabel">時期指定</span></button>
+            <button type="button" class="range-clear" id="rangeClear" hidden aria-label="指定した期間を消す"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+          </span>
+        </div>
+        {# Range calendar: tap the first day, then the last day. Sat = blue, Sun and holidays = red, like Japanese calendars. #}
+        <div class="cal" id="calPanel" hidden>
+          <div class="cal-head">
+            <button type="button" class="cal-nav" data-step="-1" aria-label="前の月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <p class="cal-title" id="calTitle" aria-live="polite"></p>
+            <button type="button" class="cal-nav" data-step="1" aria-label="次の月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+          <p class="cal-hint" id="calHint"></p>
+          <div class="cal-grid" id="calGrid" role="grid"></div>
+          <div class="cal-foot"><button type="button" class="cal-done" id="calDone">この期間で決定</button></div>
+        </div>
+        <p class="f-label">条件<span class="f-hint">複数OK</span></p>
+        <div class="conds" role="group" aria-label="条件（複数選択できます）">
+          {% for id, label in [("free", "無料"), ("paid", "有料"), ("solo_ok", "ひとりでOK"), ("beginner", "初心者歓迎"), ("weekday_night", "平日夜")] %}
+          <button type="button" class="chip cond-btn" data-tag="{{ id }}" aria-pressed="false"><span class="ck" aria-hidden="true"></span>{{ label }}<span class="n"></span></button>
+          {% endfor %}
+        </div>
+        </div>
+        <div class="qb-foot">
+          <p class="result-count" id="count" aria-live="polite"></p>
+          <button type="button" class="reset" id="reset" hidden>条件をすべてクリア</button>
+        </div>
+      </section>
+      <ol class="cards" id="cards">
+        {% set ns = namespace(group="") %}
+        {% for e in events %}
+        {% if e.group != ns.group %}{% set ns.group = e.group %}
+        <li class="day-head" data-group="{{ e.group }}"><h2>{{ e.group_label }}</h2></li>
+        {% endif %}
+        <li class="card cat-{{ e.category }}" data-group="{{ e.group }}"
+            data-start="{{ e.start }}" data-end="{{ e.end }}" data-ranges="{{ e.ranges|join(' ') }}" data-cat="{{ e.category }}" data-area="{{ e.area }}" data-venue="{{ e.venue|trim }}"
+            data-tags="{{ e.tags|join(' ') }}{% if e.free %} free{% endif %}{% if e.paid and not e.free %} paid{% endif %}"
+            data-text="{{ (e.title ~ ' ' ~ e.venue ~ ' ' ~ e.subcategory_label ~ ' ' ~ e.summary)|lower }}">
+          <div class="when-col">
+            <span class="md">{% if e.md.startswith("〜") %}<span class="til">〜</span>{{ e.md[1:] }}{% else %}{{ e.md }}{% endif %}</span><span class="dow">（{{ e.dow }}）</span>
+            {% if e.hm %}<span class="hm">{{ e.hm }}</span>{% endif %}
+            {% if e.sub %}<span class="sub{% if e.ongoing %} is-ongoing{% endif %}">{{ e.sub }}</span>{% endif %}
+          </div>
+          <span class="stop" aria-hidden="true"></span>
+          <div class="body">
+            {% if e.photo %}<span class="thumb" aria-hidden="true"><img src="static/photos/{{ e.photo }}" alt="" loading="lazy" width="480" height="320"></span>{% endif %}
+            {# Genre first and strong; the area as a small chip beside it. The venue itself is on the linked page. #}
+            <p class="meta"><span class="genre">{{ ic(cat_icons[e.category]) }}{{ e.subcategory_label or e.category_label }}</span>{% if e.area_label %}<span class="area">{{ e.area_label }}</span>{% endif %}</p>
+            <h3 class="title"><a href="{{ e.url }}" target="_blank" rel="noopener" title="{{ e.title }}">{{ e.title }}</a></h3>
+            {% if e.time or e.price %}<p class="facts">{% if e.time %}<span>{{ ic("clock") }}{{ e.time|truncate(36, True, '…') }}</span>{% endif %}{% if e.price %}<span>{{ ic("wallet") }}{{ e.price|truncate(24, True, '…') }}</span>{% endif %}</p>{% endif %}
+            {% if e.summary %}<p class="summary">{{ e.summary }}</p>{% endif %}
+            <div class="foot">
+              {% if e.tag_labels %}<ul class="tags">{% for t in e.tag_labels %}<li class="tag-{{ e.tags[loop.index0] }}">{{ t }}</li>{% endfor %}</ul>{% endif %}
+              <span class="src">{{ e.source }}{% if not e.verified %}<button type="button" class="unverified" aria-expanded="false">公式未確認<span class="q" aria-hidden="true">?</span></button>{% endif %}</span>
+              {% if not e.verified %}<p class="unv-note" hidden>主催者の公式ページをまだ確認できていない情報です。日時や料金は、お出かけ前に公式ページで確かめてください。</p>{% endif %}
+            </div>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      <p class="empty" id="empty" hidden>条件に合うイベントがありません。ジャンルや時期の絞り込みを外してみてください。</p>
+      <div class="more-wrap"><button class="load-more" id="loadMore" hidden>もっと見る</button></div>
+    </main>
+  </div>
+
+  {# Right column (wide screens only): this weekend's picks and ad slots. Ad codes live in config/ads.yaml; empty slots are left out. #}
+  <aside class="side" aria-label="今週末のおすすめと広告">
+    {% if picks["items"] %}
+    <section class="side-box">
+      <h2 class="side-h">今週末のおすすめ<span class="side-sub">{{ picks["sat"] }}・{{ picks["sun"] }}</span></h2>
+      <ol class="picks">
+        {% for p in picks["items"] %}
+        <li class="pick cat-{{ p.category }}"><a href="{{ p.url }}" target="_blank" rel="noopener">
+          <span class="pick-meta"><span class="pick-dot" aria-hidden="true"></span>{{ p.genre }}<span class="pick-day">{{ p.day }}</span></span>
+          <span class="pick-title">{{ p.title }}</span>
+        </a></li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+    {% if ads.side_top %}<div class="ad ad-rect"><span class="ad-label">広告</span>{{ ads.side_top|safe }}</div>{% endif %}
+    {% if ads.side_sticky %}<div class="ad ad-rect ad-sticky"><span class="ad-label">広告</span>{{ ads.side_sticky|safe }}</div>{% endif %}
+  </aside>
+
+</div>
+
+<button type="button" class="fab" id="toFilters" aria-label="絞り込み条件へ移動">{{ ic("search") }}<span>絞り込み</span><span class="fab-n" id="fabN" hidden></span></button>
 
 <footer class="site-footer">
   <div class="wrap">
     <p>掲載情報は各情報源（{{ sources|join('、') }}）から自動で集めたものです。日時・料金・開催の有無は変わることがあるので、お出かけ前に必ず公式ページで確認してください。</p>
-    <p>「未確認」は、主催者の公式ページをまだ確認できていない情報です。</p>
+    <p>写真は Unsplash のフリー素材を使ったイメージで、実際のイベントの様子ではありません。</p>
+    <p>「公式未確認」は、主催者の公式ページをまだ確認できていない情報です。</p>
   </div>
 </footer>
-<script>window.TODAY = "{{ today.isoformat() }}";</script>
-<script src="static/app.js"></script>
+{% if ads.inline %}<template id="adInline"><li class="ad ad-inline"><span class="ad-label">広告</span>{{ ads.inline|safe }}</li></template>{% endif %}
+<script>window.TODAY = "{{ today.isoformat() }}"; window.HOLIDAYS = {{ holidays|tojson }};</script>
+<script src="static/app.js?v={{ build_id }}"></script>
 </body>
 </html>

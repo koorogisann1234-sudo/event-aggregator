@@ -28,6 +28,24 @@ SE_MAX_PAGES = 30  # 10 results per page (Tokyo alone has ~600)
 _SE_DATE = re.compile(r"\d{4}年\d{1,2}月\d{1,2}日")
 
 
+def _se_venue(block: str, category: str) -> str:
+    """Venue = the line after the date in the event's text area: <p>date</p><p>venue</p><p>[エントリー]…</p>.
+
+    Taking "the token after the date" from the whole block used to pick up the category
+    ("サイクルイベント") or the entry period when a race lists no venue. Those now give "".
+    """
+    area = re.search(r'class="detailSingle__Info".*?<div class="textArea">(.*?)</div>', block, re.S)
+    lines = [_clean(p) for p in re.findall(r"<p(?: [^>]*)?>(.*?)</p>", area[1], re.S)] if area else []
+    lines = [t for t in lines if t]
+    i = next((i for i, t in enumerate(lines) if _SE_DATE.search(t)), None)
+    if i is None or i + 1 >= len(lines):
+        return ""
+    v = lines[i + 1]
+    if v.startswith("[エントリー]") or v == category or _SE_DATE.fullmatch(v.split("（")[0]):
+        return ""
+    return v
+
+
 def _parse_se_block(block: str) -> dict | None:
     # closed events have <span class="end">受付終了</span> before the link
     m = re.search(r'<h3>(?:(?!</h3>).)*?<a href="(/event/t/\d+)"[^>]*>(.*?)</a>', block, re.S)
@@ -47,7 +65,7 @@ def _parse_se_block(block: str) -> dict | None:
         "prefecture_name": pref,
         "category": _clean(cat[1]) if cat else "",
         "date_text": tokens[date_i] if date_i is not None else "",
-        "venue": tokens[date_i + 1] if date_i is not None and date_i + 1 < len(tokens) else "",
+        "venue": _se_venue(block, _clean(cat[1]) if cat else ""),
         "entry_period": entry.replace("[エントリー]", ""),
         "entry_closed": closed,
     }

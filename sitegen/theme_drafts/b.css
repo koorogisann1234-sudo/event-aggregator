@@ -1,0 +1,30 @@
+/* 案B「仕事帰りのナイト」: dark by default, lime accent. Feels like a night-out guide. */
+:root, :root { color-scheme: dark;
+  --bg: #0c0d10; --surface: #16181d; --text: #f1f2f4; --muted: #9a9fab; --line: #262a31;
+  --accent: #c8f04a; --chip: #1f2228; --ongoing: #5be39a;
+  --sports: #6fb6ff; --gourmet: #ff8a65; --art: #c79bff; --experience: #ffd25e; --unique: #4fe0cf; --other: #9a9fab;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0c0d10; --surface: #16181d; --text: #f1f2f4; --muted: #9a9fab; --line: #262a31;
+  --accent: #c8f04a; --chip: #1f2228; --ongoing: #5be39a;
+  --sports: #6fb6ff; --gourmet: #ff8a65; --art: #c79bff; --experience: #ffd25e; --unique: #4fe0cf;
+} }
+body { font-size: 15px; line-height: 1.7; }
+.site-header { padding: 48px 0 28px; background: radial-gradient(120% 140% at 0% 0%, #1b2a12 0%, transparent 55%); }
+.logo { font-size: 2rem; letter-spacing: 0; }
+.meta strong { color: var(--accent); font-family: Outfit, sans-serif; font-size: 1.4rem; }
+.filters { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+.pill, .chip { padding: 8px 16px; background: var(--chip); border-color: var(--line); }
+.pill.is-on, .chip.is-on { background: var(--accent); border-color: var(--accent); color: #0c0d10; }
+.chip .ic { color: var(--c, currentColor); }
+.chip.is-on .ic { color: inherit; }
+.select select, .search { background: var(--surface); }
+.cards { gap: 12px; }
+.card { border: 1px solid var(--line); border-top: 1px solid var(--line); border-left: 3px solid var(--c); border-radius: 8px; padding: 16px; }
+.card:hover { border-color: color-mix(in srgb, var(--c) 60%, var(--line)); border-left-color: var(--c); }
+.date { font-size: 1.05rem; color: var(--accent); }
+.date.is-ongoing { color: var(--ongoing); }
+.title { font-size: 1.06rem; }
+.tags li { border-radius: 4px; }
+.go { color: var(--accent); }
+.unverified { color: #ffb454; }

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>首都圏イベントまとめ｜20代・30代の週末の趣味さがし</title>
+  <meta name="description" content="20代・30代の週末や仕事帰りの趣味さがしに。東京・神奈川・埼玉・千葉のスポーツ、グルメ、体験、アートのイベントを各サイトから集めています。{{ events|length }}件掲載。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+  <link rel="stylesheet" href="static/style.css?v={{ build_id }}">
+</head>
+<body>
+{% macro ic(name) %}<svg class="ic" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
+{{ icon_sprite|safe }}
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <p class="brand"><span class="brand-mark" aria-hidden="true"></span>首都圏イベントまとめ</p>
+      <h1 class="hero-title">今週末、<br>どこ行く？</h1>
+      <p class="hero-lead">東京・神奈川・埼玉・千葉で開かれるスポーツ、グルメ、アート、体験のイベントを、いろいろなサイトから集めています。</p>
+      <p class="hero-meta"><span><strong>{{ events|length }}</strong>件を掲載</span><span>{{ built_at }} 更新</span></p>
+    </div>
+
+    {# Route map: each genre is a line. Purely decorative; the same genres are the filter buttons below. #}
+    <svg class="map" viewBox="0 0 520 380" role="img" aria-label="ジャンルを路線に見立てた首都圏の路線図">
+      <g class="lines" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path class="ln ln-sports" d="M30 150 H150 L190 190 H330 L380 240 H490" />
+        <path class="ln ln-gourmet" d="M300 30 V120 L330 150 V215 L250 295 H110" />
+        <path class="ln ln-art" d="M330 150 H220 L180 190 V250" />
+        <path class="ln ln-experience" d="M150 70 L190 110 V190 L165 215 V280 L120 325" />
+        <path class="ln ln-unique" d="M180 250 H260 L295 215 H330 L360 185 H470" />
+      </g>
+      <g class="stations">
+        {% for x, y, name, dx, dy, anchor in [
+          (300, 30, "大宮", 14, 5, "start"),
+          (330, 150, "上野", 14, -8, "start"),
+          (190, 190, "新宿", -14, 24, "end"),
+          (180, 250, "渋谷", -14, 5, "end"),
+          (330, 215, "東京", 14, 22, "start"),
+          (120, 325, "横浜", -14, 5, "end"),
+          (490, 240, "舞浜", 0, 26, "middle"),
+          (30, 150, "立川", 0, -16, "middle"),
+          (470, 185, "千葉", 0, -16, "middle"),
+        ] %}
+        <circle cx="{{ x }}" cy="{{ y }}" r="9" />
+        <text x="{{ x + dx }}" y="{{ y + dy }}" text-anchor="{{ anchor }}">{{ name }}</text>
+        {% endfor %}
+      </g>
+    </svg>
+  </div>
+</header>
+
+<section class="filters" aria-label="絞り込み">
+  <div class="wrap">
+    <div class="row lines-row" aria-label="ジャンル">
+      <button class="line-btn is-on" data-cat="all"><span class="dot dot-all" aria-hidden="true"></span>すべて</button>
+      {% for c in categories if c.count %}
+      <button class="line-btn cat-{{ c.id }}" data-cat="{{ c.id }}"><span class="dot" aria-hidden="true">{{ ic(cat_icons[c.id]) }}</span>{{ c.label }}<span class="n">{{ c.count }}</span></button>
+      {% endfor %}
+    </div>
+    <div class="row when" aria-label="時期">
+      <button class="pill is-on" data-when="all">いつでも</button>
+      <button class="pill" data-when="today">今日</button>
+      <button class="pill" data-when="weekend">今週末</button>
+      <button class="pill" data-when="nextweek">来週</button>
+      <button class="pill" data-when="month">30日以内</button>
+    </div>
+    <div class="row more">
+      <label class="select">
+        <span class="sr-only">エリア</span>
+        <select id="area">
+          <option value="all">すべてのエリア</option>
+          {% for a in areas if a.count %}<option value="{{ a.id }}">{{ a.label }}（{{ a.count }}）</option>{% endfor %}
+        </select>
+      </label>
+      <label class="toggle"><input type="checkbox" data-tag="free">無料</label>
+      <label class="toggle"><input type="checkbox" data-tag="solo_ok">ひとりでOK</label>
+      <label class="toggle"><input type="checkbox" data-tag="beginner">初心者歓迎</label>
+      <label class="toggle"><input type="checkbox" data-tag="weekday_night">平日夜</label>
+      <label class="search-box">{{ ic("search") }}<input id="q" class="search" type="search" placeholder="キーワード（例: マラソン、日本酒、上野）" aria-label="キーワード"></label>
+    </div>
+  </div>
+</section>
+
+<main class="wrap timetable">
+  <p class="result-count" id="count" aria-live="polite"></p>
+  <ol class="cards" id="cards">
+    {% set ns = namespace(group="") %}
+    {% for e in events %}
+    {% if e.group != ns.group %}{% set ns.group = e.group %}
+    <li class="day-head" data-group="{{ e.group }}"><h2>{{ e.group_label }}</h2></li>
+    {% endif %}
+    <li class="card cat-{{ e.category }}" data-group="{{ e.group }}"
+        data-start="{{ e.start }}" data-end="{{ e.end }}" data-ranges="{{ e.ranges|join(' ') }}" data-cat="{{ e.category }}" data-area="{{ e.area }}"
+        data-tags="{{ e.tags|join(' ') }}{% if e.free %} free{% endif %}"
+        data-text="{{ (e.title ~ ' ' ~ e.venue ~ ' ' ~ e.subcategory_label ~ ' ' ~ e.summary)|lower }}">
+      <div class="when-col">
+        {% if e.group.startswith("d") and e.hm %}<span class="hm">{{ e.hm }}</span>{% else %}<span class="md">{{ e.md }}</span><span class="dow">（{{ e.dow }}）</span>{% endif %}
+        {% if e.sub %}<span class="sub{% if e.ongoing %} is-ongoing{% endif %}">{{ e.sub }}</span>{% endif %}
+      </div>
+      <span class="stop" aria-hidden="true"></span>
+      <div class="body">
+        <p class="genre">{{ ic(cat_icons[e.category]) }}{{ e.subcategory_label or e.category_label }}</p>
+        <h3 class="title"><a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a></h3>
+        <p class="place">{% if e.venue %}<span>{{ ic("map-pin") }}{{ e.venue|truncate(40, True, '…') }}</span>{% endif %}{% if e.area_label %}<span class="area">{{ e.area_label }}</span>{% endif %}</p>
+        {% if e.time or e.price %}<p class="facts">{% if e.time %}<span>{{ ic("clock") }}{{ e.time|truncate(36, True, '…') }}</span>{% endif %}{% if e.price %}<span>{{ ic("wallet") }}{{ e.price|truncate(24, True, '…') }}</span>{% endif %}</p>{% endif %}
+        {% if e.summary %}<p class="summary">{{ e.summary }}</p>{% endif %}
+        <div class="foot">
+          {% if e.tag_labels %}<ul class="tags">{% for t in e.tag_labels %}<li>{{ t }}</li>{% endfor %}</ul>{% endif %}
+          <span class="src">{{ e.source }}{% if not e.verified %}<span class="unverified" title="主催者の公式ページを確認できていません">未確認</span>{% endif %}</span>
+        </div>
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="empty" id="empty" hidden>条件に合うイベントがありません。ジャンルや時期の絞り込みを外してみてください。</p>
+  <div class="more-wrap"><button class="load-more" id="loadMore" hidden>もっと見る</button></div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>掲載情報は各情報源（{{ sources|join('、') }}）から自動で集めたものです。日時・料金・開催の有無は変わることがあるので、お出かけ前に必ず公式ページで確認してください。</p>
+    <p>「未確認」は、主催者の公式ページをまだ確認できていない情報です。</p>
+  </div>
+</footer>
+<script>window.TODAY = "{{ today.isoformat() }}";</script>
+<script src="static/app.js?v={{ build_id }}"></script>
+</body>
+</html>

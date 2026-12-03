@@ -1,0 +1,42 @@
+/* 案C「チケット」: white, black ink, yellow highlight. Date sits in a ticket-stub column. */
+:root {
+  --bg: #ffffff; --surface: #ffffff; --text: #0a0a0a; --muted: #555b65; --line: #e6e6e6;
+  --accent: #0a0a0a; --chip: #f2f3f5; --ongoing: #0a7d3e; --hi: #ffe14d;
+  --sports: #1d63ed; --gourmet: #e5484d; --art: #8e4ec6; --experience: #c26a00; --unique: #0d8a80; --other: #6b7280;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0b0b0c; --surface: #141416; --text: #f5f5f5; --muted: #a3a8b0; --line: #2a2a2e;
+  --accent: #f5f5f5; --chip: #1e1e22; --ongoing: #4fd18b; --hi: #ffe14d;
+  --sports: #7aa7ff; --gourmet: #ff7a80; --art: #c39bff; --experience: #f5b041; --unique: #3fd1c1;
+} }
+body { font-size: 15px; line-height: 1.7; }
+.site-header { padding: 40px 0 24px; }
+.logo { font-size: 2.2rem; letter-spacing: -.01em; line-height: 1.3; }
+.logo { background: linear-gradient(transparent 62%, var(--hi) 62%, var(--hi) 92%, transparent 92%); display: inline; }
+:root[data-x] .logo, .logo { color: #0a0a0a; }
+@media (prefers-color-scheme: dark) { .logo { color: #0a0a0a; background: var(--hi); padding: 0 6px; } }
+.lead { margin-top: 12px; }
+.meta strong { color: var(--text); font-family: Outfit, sans-serif; font-size: 1.4rem; }
+.pill, .chip { padding: 8px 16px; font-weight: 500; }
+.pill.is-on, .chip.is-on { background: var(--text); border-color: var(--text); color: var(--bg); }
+.chip .ic { color: var(--c, currentColor); }
+.chip.is-on .ic { color: var(--hi); }
+.cards { gap: 16px; }
+.card {
+  border: 2px solid var(--text); border-top: 2px solid var(--text); border-radius: 10px; padding: 0;
+  display: grid; grid-template-columns: 92px 1fr; gap: 0; overflow: hidden;
+}
+.card[hidden] { display: none; }
+.card-top { display: contents; }
+.card .date {
+  grid-row: 1 / span 9; grid-column: 1; padding: 16px 10px; background: var(--hi); color: #0a0a0a;
+  border-right: 2px dashed #0a0a0a; font-size: 1rem; line-height: 1.35; display: flex; flex-direction: column; gap: 4px;
+}
+.card .date .ic { opacity: 1; }
+.card .date.is-ongoing { background: #c9f2d8; color: #0a0a0a; }
+.card > :not(.card-top) { grid-column: 2; margin-left: 16px; margin-right: 16px; }
+.card .genre { grid-column: 2; justify-self: start; margin: 14px 16px 0; text-align: left; }
+.card .title { margin-top: 4px; font-size: 1.04rem; }
+.card .foot { margin-bottom: 12px; }
+.tags li { border-radius: 4px; }
+.go { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
