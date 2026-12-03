@@ -1,0 +1,13 @@
+# サイト全体の設定（sitegen が読む）。ここに書く値はどれもページに公開されるもので、秘密ではない。
+
+# 公開しているサイトの住所（最後の / まで）。独自ドメインに変えたらここを直す。
+site_url: "https://koorogisann1234-sudo.github.io/event-aggregator/"
+
+# Google Search Console の所有権の確認コード。
+# Search Console で「URL プレフィックス」に site_url を入れ、確認方法「HTML タグ」を選ぶと
+#   <meta name="google-site-verification" content="ここの文字列" />
+# が出るので、content の中身だけを貼る。空ならタグを出さない。
+google_site_verification: "wTIJg4EDMdZ3uDADFV8vfAcXBJ64RdgiIZvemrnUOz0"
+
+# Google アナリティクス 4 の測定 ID（例: G-ABC123XYZ）。空なら計測しない。
+ga4_measurement_id: "G-SMNXGCSQDZ"

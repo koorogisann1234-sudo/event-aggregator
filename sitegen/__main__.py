@@ -276,8 +276,122 @@ def _load_ads() -> dict:
     return {k: (ads.get(k) or "").strip() for k in ("side_top", "side_sticky", "inline")}
 
 
-# Public address of the site (GitHub Pages). Used for the share card (OGP), which needs absolute URLs.
-SITE_URL = os.environ.get("SITE_URL", "https://koorogisann1234-sudo.github.io/event-aggregator/")
+def _site_conf() -> dict:
+    """config/site.yaml: site URL, Search Console verification code, GA4 id (all public values)."""
+    try:
+        conf = load_yaml("site.yaml") or {}
+    except FileNotFoundError:
+        conf = {}
+    url = os.environ.get("SITE_URL") or conf.get("site_url") or "https://koorogisann1234-sudo.github.io/event-aggregator/"
+    return {"site_url": url if url.endswith("/") else url + "/",
+            "gsc": (conf.get("google_site_verification") or "").strip(),
+            "ga4": (conf.get("ga4_measurement_id") or "").strip()}
+
+
+# Search landing pages. URL slugs for areas (ids in the data use underscores).
+AREA_SLUGS = {"tokyo_23": "tokyo-23ku", "tokyo_tama": "tokyo-tama", "kanagawa": "kanagawa", "saitama": "saitama", "chiba": "chiba"}
+COMBO_MIN = 5  # a genre or area x genre page is made only when it has at least this many events
+
+
+def _overlaps(e: dict, first: date, last: date) -> bool:
+    return any(date.fromisoformat(r.split("~")[0]) <= last and date.fromisoformat(r.split("~")[1]) >= first
+               for r in e["ranges"])
+
+
+def _pages(events: list[dict], genres: dict, today: date) -> list[dict]:
+    """Every page to build: the top page, then one per genre, area, area x genre, and month.
+
+    Each page lists a subset of the events with its own title, heading, description and breadcrumbs,
+    so searches like "埼玉 マラソン" or "12月 東京 イベント" have a page that matches.
+    """
+    cat_label = {c["id"]: c["label"] for c in genres["categories"]}
+    cat_label["other"] = "その他"
+    top = {"path": "", "events": events, "kind": "top", "crumbs": [],
+           "title": "首都圏イベントまとめ｜20代・30代の週末の趣味さがし",
+           "h1": "", "lead": "",
+           "description": f"20代・30代の週末や仕事帰りの趣味さがしに。東京・神奈川・埼玉・千葉のスポーツ、グルメ、体験、アートのイベントを各サイトから集めています。{len(events)}件掲載。"}
+    pages = [top]
+    home = ("トップ", "")
+    for cid, label in cat_label.items():
+        sub = [e for e in events if e["category"] == cid]
+        if cid == "other" or len(sub) < COMBO_MIN:  # thin pages and "その他" are not worth a search page
+            continue
+        kinds = [k for k, _ in __import__("collections").Counter(e["subcategory_label"] for e in sub if e["subcategory_label"]).most_common(3)]
+        pages.append({"path": f"genre/{cid}/", "events": sub, "kind": "genre", "genre": cid,
+                      "title": f"{label}のイベント一覧｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ",
+                      "h1": f"首都圏の{label}イベント",
+                      "lead": f"東京・神奈川・埼玉・千葉で開かれる{label}のイベントを{len(sub)}件、日付順にまとめています。" + (f"{'、'.join(kinds)}など。" if kinds else ""),
+                      "description": f"首都圏（東京・神奈川・埼玉・千葉）の{label}イベント{len(sub)}件を日付順に掲載。" + (f"{'、'.join(kinds)}など。" if kinds else "") + "週末や仕事帰りの予定さがしに。",
+                      "crumbs": [home, (label, f"genre/{cid}/")]})
+    for aid, slug in AREA_SLUGS.items():
+        alabel = AREA_LABELS[aid]
+        sub = [e for e in events if e["area"] == aid]
+        if not sub:
+            continue
+        pages.append({"path": f"area/{slug}/", "events": sub, "kind": "area", "area": aid,
+                      "title": f"{alabel}のイベント・週末の予定｜首都圏イベントまとめ",
+                      "h1": f"{alabel}のイベント",
+                      "lead": f"{alabel}で開かれるスポーツ、グルメ、アート、体験などのイベントを{len(sub)}件、日付順にまとめています。",
+                      "description": f"{alabel}のイベント{len(sub)}件を日付順に掲載。スポーツ、グルメ、アート、体験など、週末や仕事帰りの予定さがしに。",
+                      "crumbs": [home, (alabel, f"area/{slug}/")]})
+        for cid, label in cat_label.items():
+            both = [e for e in sub if e["category"] == cid]
+            if cid == "other" or len(both) < COMBO_MIN:
+                continue
+            pages.append({"path": f"area/{slug}/{cid}/", "events": both, "kind": "combo", "area": aid, "genre": cid,
+                          "title": f"{alabel}の{label}イベント一覧｜首都圏イベントまとめ",
+                          "h1": f"{alabel}の{label}イベント",
+                          "lead": f"{alabel}で開かれる{label}のイベントを{len(both)}件、日付順にまとめています。",
+                          "description": f"{alabel}の{label}イベント{len(both)}件を日付順に掲載。週末や仕事帰りの予定さがしに。",
+                          "crumbs": [home, (alabel, f"area/{slug}/"), (label, f"area/{slug}/{cid}/")]})
+    y, m = today.year, today.month
+    for _ in range(3):  # this month and the next two
+        first = date(y, m, 1)
+        last = (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1))
+        sub = [e for e in events if _overlaps(e, max(first, today), last)]
+        if sub:
+            pages.append({"path": f"month/{y}-{m:02d}/", "events": sub, "kind": "month",
+                          "title": f"{y}年{m}月のイベント｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ",
+                          "h1": f"{y}年{m}月の首都圏イベント",
+                          "lead": f"{y}年{m}月に東京・神奈川・埼玉・千葉で開かれるイベントを{len(sub)}件まとめています。",
+                          "description": f"{y}年{m}月に首都圏（東京・神奈川・埼玉・千葉）で開かれるイベント{len(sub)}件。スポーツ、グルメ、アート、体験など。",
+                          "crumbs": [home, (f"{y}年{m}月", f"month/{y}-{m:02d}/")]})
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return pages
+
+
+def _browse_links(pages: list[dict]) -> dict:
+    """Links to every landing page, shown near the bottom of each page (internal links for people and crawlers)."""
+    return {
+        "genre": [(p["h1"].replace("首都圏の", ""), p["path"], len(p["events"])) for p in pages if p["kind"] == "genre"],
+        "area": [(p["h1"], p["path"], len(p["events"])) for p in pages if p["kind"] == "area"],
+        "combo": [(p["h1"], p["path"], len(p["events"])) for p in pages if p["kind"] == "combo"],
+        "month": [(p["h1"].replace("の首都圏イベント", ""), p["path"], len(p["events"])) for p in pages if p["kind"] == "month"],
+    }
+
+
+def _json_ld(page: dict, site_url: str) -> str:
+    """schema.org data: the list of events on the page, and the breadcrumbs."""
+    items = []
+    for i, e in enumerate(page["events"][:100], 1):
+        ev = {"@type": "Event", "name": e["title"], "startDate": e["start"], "endDate": e["end"], "url": e["url"],
+              "eventStatus": "https://schema.org/EventScheduled", "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+              "location": {"@type": "Place", "name": e["venue"] or e["area_label"] or "首都圏",
+                           "address": {"@type": "PostalAddress", "addressRegion": e["area_label"] or "首都圏", "addressCountry": "JP"}}}
+        if e["summary"]:
+            ev["description"] = e["summary"]
+        items.append({"@type": "ListItem", "position": i, "item": ev})
+    graph = [{"@type": "ItemList", "name": page["h1"] or "首都圏イベントまとめ", "numberOfItems": len(page["events"]), "itemListElement": items}]
+    if page["crumbs"]:
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": i, "name": name, "item": site_url + path} for i, (name, path) in enumerate(page["crumbs"], 1)]})
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+
+
+def _sitemap(pages: list[dict], site_url: str, today: date) -> str:
+    urls = "".join(f"<url><loc>{site_url}{p['path']}</loc><lastmod>{today.isoformat()}</lastmod>"
+                   f"<changefreq>daily</changefreq><priority>{'1.0' if not p['path'] else '0.7'}</priority></url>" for p in pages)
+    return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
 
 
 def build() -> Path:
@@ -287,34 +401,50 @@ def build() -> Path:
     _add_day_parts(events, today)
     _assign_photos(events)
     genres = load_genres()
-    categories = [{"id": c["id"], "label": c["label"],
-                   "count": sum(e["category"] == c["id"] for e in events)} for c in genres["categories"]]
-    other = sum(e["category"] == "other" for e in events)
-    if other:
-        categories.append({"id": "other", "label": "その他", "count": other})
-
-    env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html"]))
-    html = env.get_template("index.html.j2").render(
-        events=events,
-        categories=categories,
-        areas=[{"id": k, "label": v, "count": sum(e["area"] == k for e in events)} for k, v in AREA_LABELS.items()],
+    site = _site_conf()
+    pages = _pages(events, genres, today)
+    browse = _browse_links(pages)
+    common = dict(
         today=today,
         today_label=_fmt(today),
         built_at=datetime.now(JST).strftime("%Y-%m-%d %H:%M"),
-        sources=sorted({e["source"] for e in events}),
         icon_sprite=_icon_sprite(),
         build_id=datetime.now(JST).strftime("%Y%m%d%H%M"),  # cache-busts style.css / app.js after each deploy
         cat_icons=CATEGORY_ICONS,
         holidays=sorted(d.isoformat() for d in HOLIDAYS),  # for the period calendar
-        picks=_weekend_picks(events, today),
         ads=_load_ads(),
-        site_url=SITE_URL,
+        site_url=site["site_url"],
+        gsc=site["gsc"],
+        ga4=site["ga4"],
+        browse=browse,
     )
+    env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html"]))
+    tpl = env.get_template("index.html.j2")
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(HERE / "static", DIST / "static")
-    (DIST / "index.html").write_text(html, encoding="utf-8")
-    print(f"{len(events)}件のイベントで生成しました: {DIST / 'index.html'}")
+    for page in pages:
+        sub = page["events"]
+        categories = [{"id": c["id"], "label": c["label"], "count": sum(e["category"] == c["id"] for e in sub)} for c in genres["categories"]]
+        other = sum(e["category"] == "other" for e in sub)
+        if other:
+            categories.append({"id": "other", "label": "その他", "count": other})
+        html = tpl.render(
+            **common,
+            page=page,
+            base="../" * page["path"].count("/"),
+            json_ld=_json_ld(page, site["site_url"]),
+            events=sub,
+            categories=categories,
+            areas=[{"id": k, "label": v, "count": sum(e["area"] == k for e in sub)} for k, v in AREA_LABELS.items()],
+            sources=sorted({e["source"] for e in sub}),
+            picks=_weekend_picks(sub, today),
+        )
+        out = DIST / page["path"] / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(html, encoding="utf-8")
+    (DIST / "sitemap.xml").write_text(_sitemap(pages, site["site_url"], today), encoding="utf-8")
+    print(f"{len(events)}件のイベントで生成しました: {DIST / 'index.html'}（ほかに検索用のページ {len(pages) - 1} ページ）")
     return DIST
 
 

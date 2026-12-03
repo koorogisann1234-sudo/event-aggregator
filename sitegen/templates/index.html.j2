@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f2f4f7">
-  <title>首都圏イベントまとめ｜20代・30代の週末の趣味さがし</title>
-  <meta name="description" content="20代・30代の週末や仕事帰りの趣味さがしに。東京・神奈川・埼玉・千葉のスポーツ、グルメ、体験、アートのイベントを各サイトから集めています。{{ events|length }}件掲載。">
+  {# Each page (top, genre, area, area x genre, month) has its own title / description / canonical; see _pages() in __main__.py #}
+  <title>{{ page.title }}</title>
+  <meta name="description" content="{{ page.description }}">
+  <link rel="canonical" href="{{ site_url }}{{ page.path }}">
+  {% if gsc %}<meta name="google-site-verification" content="{{ gsc }}">{% endif %}
   {# Share card for LINE / X / Facebook. The image is made from sitegen/og-image.html. #}
-  <link rel="canonical" href="{{ site_url }}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="首都圏イベントまとめ">
-  <meta property="og:title" content="首都圏イベントまとめ｜今週末、どこ行く？">
-  <meta property="og:description" content="東京・神奈川・埼玉・千葉のスポーツ、グルメ、アート、体験のイベントを毎日まとめて掲載。いま{{ events|length }}件。">
-  <meta property="og:url" content="{{ site_url }}">
+  <meta property="og:title" content="{% if page.h1 %}{{ page.h1 }}｜首都圏イベントまとめ{% else %}首都圏イベントまとめ｜今週末、どこ行く？{% endif %}">
+  <meta property="og:description" content="{% if page.h1 %}{{ page.description }}{% else %}東京・神奈川・埼玉・千葉のスポーツ、グルメ、アート、体験のイベントを毎日まとめて掲載。いま{{ events|length }}件。{% endif %}">
+  <meta property="og:url" content="{{ site_url }}{{ page.path }}">
   <meta property="og:image" content="{{ site_url }}static/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -22,7 +24,12 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="static/style.css?v={{ build_id }}">
+  <link rel="stylesheet" href="{{ base }}static/style.css?v={{ build_id }}">
+  <script type="application/ld+json">{{ json_ld|safe }}</script>
+  {% if ga4 %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga4 }}"></script>
+  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "{{ ga4 }}");</script>
+  {% endif %}
 </head>
 <body>
 {% macro ic(name) %}<svg class="ic" aria-hidden="true"><use href="#i-{{ name }}"/></svg>{% endmacro %}
@@ -30,7 +37,7 @@
 
 {# 白い一覧: rules in DESIGN.md. Earlier looks (plan E, navy night board) are kept in sitegen/theme_drafts/. #}
 <header class="topbar">
-  <p class="brand"><span class="brand-mark" aria-hidden="true"></span>首都圏イベントまとめ</p>
+  <a class="brand" href="{{ base or './' }}"><span class="brand-mark" aria-hidden="true"></span>首都圏イベントまとめ</a>
   <p class="updated">{{ built_at }} 更新</p>
 </header>
 
@@ -38,9 +45,18 @@
 <div class="wrap layout narrow with-side">
   <div class="main-col">
     <div class="intro">
+      {% if page.crumbs %}
+      <nav class="crumbs" aria-label="パンくずリスト"><ol>
+        {% for name, path in page.crumbs %}<li>{% if not loop.last %}<a href="{{ base }}{{ path }}">{{ name }}</a>{% else %}<span aria-current="page">{{ name }}</span>{% endif %}</li>{% endfor %}
+      </ol></nav>
+      <h1 class="hero-title is-sub">{{ page.h1 }}</h1>
+      <p class="hero-meta"><span class="led" aria-hidden="true"></span>いま <strong>{{ events|length }}</strong> 件を掲載しています</p>
+      <p class="hero-lead">{{ page.lead }}</p>
+      {% else %}
       <h1 class="hero-title">今週末、<br class="sp">どこ行く？</h1>
       <p class="hero-meta"><span class="led" aria-hidden="true"></span>いま <strong>{{ events|length }}</strong> 件のイベントを掲載しています</p>
       <p class="hero-lead">東京・神奈川・埼玉・千葉で開かれるスポーツ、グルメ、アート、体験のイベントを、いろいろなサイトから集めています。</p>
+      {% endif %}
     </div>
 
     {# Phones and tablets: this weekend's picks as a sideways strip (wide screens have them in the right column). #}
@@ -50,7 +66,7 @@
       <ol class="strip">
         {% for p in picks["items"] %}
         <li class="strip-card cat-{{ p.category }}"><a href="{{ p.url }}" target="_blank" rel="noopener">
-          {% if p.photo %}<img src="static/photos/{{ p.photo }}" alt="" loading="lazy" width="480" height="320">{% endif %}
+          {% if p.photo %}<img src="{{ base }}static/photos/{{ p.photo }}" alt="" loading="lazy" width="480" height="320">{% endif %}
           <span class="strip-body">
             <span class="pick-meta"><span class="pick-dot" aria-hidden="true"></span>{{ p.genre }}<span class="pick-day">{{ p.day }}</span></span>
             <span class="pick-title">{{ p.title }}</span>
@@ -138,7 +154,7 @@
           </div>
           <span class="stop" aria-hidden="true"></span>
           <div class="body">
-            {% if e.photo %}<span class="thumb" aria-hidden="true"><img src="static/photos/{{ e.photo }}" alt="" loading="lazy" width="480" height="320"></span>{% endif %}
+            {% if e.photo %}<span class="thumb" aria-hidden="true"><img src="{{ base }}static/photos/{{ e.photo }}" alt="" loading="lazy" width="480" height="320"></span>{% endif %}
             {# Genre first and strong; the area as a small chip beside it. The venue itself is on the linked page. #}
             <p class="meta"><span class="genre">{{ ic(cat_icons[e.category]) }}{{ e.subcategory_label or e.category_label }}</span>{% if e.area_label %}<span class="area">{{ e.area_label }}</span>{% endif %}</p>
             <h3 class="title"><a href="{{ e.url }}" target="_blank" rel="noopener" title="{{ e.title }}">{{ e.title }}</a></h3>
@@ -181,15 +197,31 @@
 
 <button type="button" class="fab" id="toFilters" aria-label="絞り込み条件へ移動">{{ ic("search") }}<span>絞り込み</span><span class="fab-n" id="fabN" hidden></span></button>
 
+{# Browse links: every genre / area / month page, for visitors and for search engines #}
+<nav class="browse" aria-label="ジャンル・エリア・月から探す">
+  <div class="wrap narrow">
+    <h2 class="browse-h">ジャンル・エリア・月から探す</h2>
+    {% for title, key in [("ジャンル", "genre"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
+    {% if browse[key] %}
+    <h3 class="browse-sub">{{ title }}</h3>
+    <ul class="browse-list">
+      {% for name, path, n in browse[key] %}<li><a href="{{ base }}{{ path }}"{% if path == page.path %} aria-current="page"{% endif %}>{{ name }}<span class="n">{{ n }}</span></a></li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% endfor %}
+  </div>
+</nav>
+
 <footer class="site-footer">
   <div class="wrap">
     <p>掲載情報は各情報源（{{ sources|join('、') }}）から自動で集めたものです。日時・料金・開催の有無は変わることがあるので、お出かけ前に必ず公式ページで確認してください。</p>
     <p>写真は Unsplash のフリー素材を使ったイメージで、実際のイベントの様子ではありません。</p>
     <p>「公式未確認」は、主催者の公式ページをまだ確認できていない情報です。</p>
+    {% if ga4 %}<p>このサイトは、よく見られているイベントを知るために Google アナリティクスを使っています。集めるのは匿名の利用状況（見たページ、押したリンクなど）で、個人を特定する情報は集めていません。</p>{% endif %}
   </div>
 </footer>
 {% if ads.inline %}<template id="adInline"><li class="ad ad-inline"><span class="ad-label">広告</span>{{ ads.inline|safe }}</li></template>{% endif %}
 <script>window.TODAY = "{{ today.isoformat() }}"; window.HOLIDAYS = {{ holidays|tojson }};</script>
-<script src="static/app.js?v={{ build_id }}"></script>
+<script src="{{ base }}static/app.js?v={{ build_id }}"></script>
 </body>
 </html>

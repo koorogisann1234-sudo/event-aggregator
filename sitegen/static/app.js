@@ -368,5 +368,21 @@
     window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
   });
 
+  // Google Analytics 4 (only when config/site.yaml has a measurement id): which events people open.
+  // Used later for "popular" picks and to see which genres and areas get interest.
+  document.addEventListener("click", (e) => {
+    if (typeof window.gtag !== "function") return;
+    const a = e.target.closest(".card .title a, .strip-card a, .pick a");
+    if (!a) return;
+    const box = a.closest(".card, .strip-card, .pick");
+    window.gtag("event", "select_event", {
+      event_title: (a.getAttribute("title") || a.textContent).trim().slice(0, 100),
+      event_genre: box.dataset.cat || (box.className.match(/cat-(\w+)/) || [])[1] || "",
+      event_area: box.dataset.area || "",
+      link_place: box.classList.contains("card") ? "list" : "picks",
+      outbound: true,
+    });
+  });
+
   render();
 })();
