@@ -1,0 +1,47 @@
+# カードの写真の割り当て（sitegen が読む）
+#
+# 写真はすべて Unsplash のフリー写真（Unsplash License：商用可・クレジット不要）。
+# sitegen/static/photos/ に 480×320 に縮めて置いている。「写真はイメージ」はフッターに書く。
+#
+# 決まり（DESIGN.md）
+# - 写っている人は日本人（に見える人）だけ。例外は国際交流と e スポーツ
+# - 主催者や掲載サイトの画像は使わない
+#
+# 割り当て方：上のルールから順に見て、最初に当てはまったものを使う。
+#   categories: イベントのジャンル（genres.yaml の id）のどれか
+#   words     : タイトル・ジャンル名・説明に含まれる言葉（正規表現。大文字小文字は区別しない）
+#   両方あるときは「両方を満たす」
+# 写真が複数あるときは、イベントごとに入れ替える（同じイベントはいつも同じ写真）。
+# どれにも当てはまらないときは default。
+
+rules:
+  - photos: [esports.jpg]
+    words: "eスポーツ|esports|e-sports|(?<!ボード)ゲーム大会|ゲーミング"
+  - photos: [seminar.jpg]
+    words: "勉強会|セミナー|ハッカソン|もくもく|ミートアップ|meetup|lt会|テック|エンジニア|プログラミング|講演"
+  - photos: [drinks.jpg]
+    words: "飲み|ビール|ワイン|日本酒|ハイボール|ウイスキー|酒|ポーカー|ボードゲーム|交流会|バー"
+  - photos: [cycling.jpg]
+    categories: [sports]
+    words: "自転車|サイクル|トライアスロン|ブルべ|brm|クリテリウム|ヒルクライム|ロード"
+  - photos: [outdoor.jpg, trail.jpg]
+    categories: [sports]
+    words: "カヤック|sup|カヌー|アウトドア|トレイル|登山|ハイキング|キャンプ|山"
+  - photos: [running-1.jpg, running-2.jpg, running-3.jpg]
+    categories: [sports]
+  - photos: [food.jpg]
+    categories: [gourmet]
+  - photos: [wellness.jpg]
+    words: "サウナ|ウェルネス|ヨガ|温泉|瞑想|リラックス|くつろ"
+  - photos: [expo.jpg]
+    words: "展示会|見本市|エキスポ|expo|ビッグサイト|幕張メッセ"
+  - photos: [museum.jpg]
+    categories: [art]
+  - photos: [museum.jpg]
+    words: "美術|展覧会|アート|ミュージアム|博物館"
+  - photos: [workshop.jpg]
+    categories: [experience]
+  - photos: [workshop.jpg]
+    words: "ワークショップ|体験|教室|講座|手作り"
+
+default: [city.jpg]

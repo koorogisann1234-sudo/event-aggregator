@@ -2,28 +2,39 @@
 (function () {
   const PAGE = 60;
   const cards = Array.from(document.querySelectorAll("#cards .card"));
+  const heads = Array.from(document.querySelectorAll("#cards .day-head"));
   const countEl = document.getElementById("count");
   const emptyEl = document.getElementById("empty");
   const moreBtn = document.getElementById("loadMore");
-  const state = { when: "all", cat: "all", area: "all", tags: new Set(), q: "", limit: PAGE };
+  const state = { when: "all", cats: new Set(), area: "all", tags: new Set(), q: "", limit: PAGE };
 
-  const iso = (d) => d.toISOString().slice(0, 10);
-  const today = new Date(window.TODAY + "T00:00:00Z");
-  const addDays = (d, n) => new Date(d.getTime() + n * 86400000);
-  const dow = today.getUTCDay(); // 0 = Sun
-  const sat = dow === 0 ? addDays(today, -1) : addDays(today, 6 - dow);
-  const nextMon = addDays(today, dow === 0 ? 1 : 8 - dow);
+  // Dates are worked out from the viewer's own clock, so "today" and the month buttons follow the day the page is opened.
+  const pad = (n) => String(n).padStart(2, "0");
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const dow = today.getDay(); // 0 = Sun
+  const endOfMonth = new Date(today.getFullYear(), today.getMonth() + 1, 0);
+  const nextFirst = new Date(today.getFullYear(), today.getMonth() + 1, 1);
+  const nextEnd = new Date(today.getFullYear(), today.getMonth() + 2, 0);
   const ranges = {
     today: [iso(today), iso(today)],
-    weekend: [iso(dow === 0 ? today : sat), iso(addDays(sat, 1))],
-    nextweek: [iso(nextMon), iso(addDays(nextMon, 6))],
-    month: [iso(today), iso(addDays(today, 30))],
+    week: [iso(today), iso(addDays(today, (7 - dow) % 7))],  // today .. this Sunday
+    thismonth: [iso(today), iso(endOfMonth)],
+    nextmonth: [iso(nextFirst), iso(nextEnd)],
+    custom: ["", ""],  // filled from the calendar
   };
+  document.querySelector('[data-when="thismonth"] .num').textContent = today.getMonth() + 1;
+  document.querySelector('[data-when="nextmonth"] .num').textContent = nextFirst.getMonth() + 1;
+  const range = { from: "", to: "", done: true };  // done: the last tap set the end day
 
-  function matches(el) {
+  // st: the filter state to test against (the live one, or a "what if" copy for the counts on the buttons)
+  function matches(el, st = state) {
     const d = el.dataset;
-    if (state.when !== "all") {
-      const [from, to] = ranges[state.when];
+    if (st.when !== "all") {
+      let [from, to] = ranges[st.when];
+      if (st.when === "custom") { from = range.from || iso(today); to = range.to || "9999-12-31"; }
       // a series card matches when any of its dates falls in the range
       const hit = d.ranges.split(" ").some((r) => {
         const [s, e] = r.split("~");
@@ -31,59 +42,331 @@
       });
       if (!hit) return false;
     }
-    if (state.cat !== "all" && d.cat !== state.cat) return false;
-    if (state.area !== "all" && d.area !== state.area) return false;
-    if (state.tags.size) {
+    if (st.cats.size && !st.cats.has(d.cat)) return false;
+    if (st.area !== "all" && d.area !== st.area) return false;
+    if (st.tags.size) {
       const tags = d.tags.split(" ");
-      for (const t of state.tags) if (!tags.includes(t)) return false;
+      for (const t of st.tags) if (!tags.includes(t)) return false;
     }
-    if (state.q && !d.text.includes(state.q)) return false;
+    if (st.q && !d.text.includes(st.q)) return false;
     return true;
   }
 
-  function render() {
-    let shown = 0, total = 0;
-    for (const el of cards) {
-      const ok = matches(el);
-      if (ok) total++;
-      const visible = ok && shown < state.limit;
-      if (visible) shown++;
-      el.hidden = !visible;
+  // Phones and tablets: one ad after every 5 shown events (only when config/ads.yaml has an "inline" code).
+  const adTpl = document.getElementById("adInline");
+  const list = document.getElementById("cards");
+  function placeAds() {
+    if (!adTpl) return;
+    list.querySelectorAll(".ad-inline").forEach((a) => a.remove());
+    let n = 0;
+    for (const el of list.querySelectorAll(".card:not([hidden])")) if (++n % 5 === 0) el.after(adTpl.content.cloneNode(true));
+  }
+
+  /* ---------- ordering, day headings, and "same venue" folding ----------
+     - No period chosen: the server order and headings (each event under its next date).
+     - A period chosen: events are re-sorted by their first date inside that period, with headings made here,
+       so a weekly event shows up under the date you asked for, not under today.
+     - Several events at the same venue on the same day (one bar's nightly parties, races at the same park):
+       the first is shown, the rest fold into "同じ会場のイベントをあと◯件見る". */
+  const original = Array.from(list.children);
+  const WD = "日月火水木金土";
+  const holidaySet = new Set(window.HOLIDAYS || []);
+  const expanded = new Set();
+  function dayLabel(k) {
+    const [y, m, d] = k.split("-").map(Number);
+    const dt = new Date(y, m - 1, d), w = dt.getDay();
+    const base = `${m}/${d}(${WD[w]})`;
+    if (k === iso(today)) return `今日 ${base}`;
+    if (k === iso(addDays(today, 1))) return `明日 ${base}`;
+    return base + (w === 0 || w === 6 ? "（週末）" : holidaySet.has(k) ? "（祝日）" : "");
+  }
+  function firstDayIn(el, from, to) {
+    let best = "";
+    for (const r of el.dataset.ranges.split(" ")) {
+      const [s, e] = r.split("~");
+      if (s <= to && e >= from) { const d = s > from ? s : from; if (!best || d < best) best = d; }
     }
+    return best;
+  }
+  function setCardDate(el, day) {  // series cards show the date inside the chosen period
+    const md = el.querySelector(".md"), dw = el.querySelector(".dow");
+    if (!("md0" in el.dataset)) { el.dataset.md0 = md.innerHTML; el.dataset.dow0 = dw.textContent; }
+    if (!day) { md.innerHTML = el.dataset.md0; dw.textContent = el.dataset.dow0; return; }
+    const [, m, d] = day.split("-").map(Number);
+    md.textContent = `${m}/${d}`;
+    dw.textContent = `（${WD[new Date(day + "T00:00:00").getDay()]}）`;
+  }
+
+  function render() {
+    list.querySelectorAll(".dyn-head, .same-more").forEach((n) => n.remove());
+    const byPeriod = state.when !== "all";
+    let items = [];
+    if (byPeriod) {
+      let [from, to] = ranges[state.when];
+      if (state.when === "custom") { from = range.from || iso(today); to = range.to || "9999-12-31"; }
+      if (from < iso(today)) from = iso(today);
+      cards.forEach((el, i) => { if (matches(el)) items.push({ el, i, key: firstDayIn(el, from, to) || from }); });
+      items.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : a.i - b.i));
+    } else {
+      const t = iso(today);
+      for (const el of cards) if (matches(el)) items.push({ el, key: el.dataset.group, day: el.dataset.start > t ? el.dataset.start : t });
+    }
+    const total = items.length;
+    // fold same venue + same day
+    const leader = new Map(), extra = new Map();
+    for (const it of items) {
+      const v = (it.el.dataset.venue || "").toLowerCase();
+      if (!v) continue;
+      const k = (it.day || it.key) + "|" + v;  // same venue on the same day
+      if (!leader.has(k)) { leader.set(k, it); continue; }
+      extra.set(k, (extra.get(k) || 0) + 1);
+      if (!expanded.has(k)) it.folded = true;
+    }
+    const open = items.filter((it) => !it.folded);
+    const shownItems = open.slice(0, state.limit);
+    const shownSet = new Set(shownItems.map((it) => it.el));
+    // put the nodes in order
+    if (byPeriod) {
+      heads.forEach((h) => { h.hidden = true; });
+      let last = "";
+      for (const it of shownItems) {
+        if (it.key !== last) {
+          list.insertAdjacentHTML("beforeend", `<li class="day-head dyn-head"><h2>${dayLabel(it.key)}</h2></li>`);
+          last = it.key;
+        }
+        setCardDate(it.el, it.el.dataset.ranges.includes(" ") ? it.key : "");
+        list.appendChild(it.el);
+      }
+      for (const el of cards) if (!shownSet.has(el)) list.appendChild(el);
+    } else {
+      for (const n of original) list.appendChild(n);
+      for (const el of cards) setCardDate(el, "");
+      const live = new Set(shownItems.map((it) => it.el.dataset.group));
+      for (const h of heads) h.hidden = !live.has(h.dataset.group);
+    }
+    for (const el of cards) el.hidden = !shownSet.has(el);
+    // "あと◯件" buttons right after the first event of each folded venue
+    for (const [k, n] of extra) {
+      const lead = leader.get(k).el;
+      if (lead.hidden || expanded.has(k)) continue;
+      lead.insertAdjacentHTML("afterend", `<li class="same-more"><button type="button" data-k="${k.replace(/"/g, "&quot;")}">同じ会場（${lead.dataset.venue.replace(/</g, "&lt;")}）のイベントをあと${n}件見る</button></li>`);
+    }
+    const shown = shownItems.length;
     countEl.textContent = `${total}件のイベント`;
     emptyEl.hidden = total !== 0;
-    moreBtn.hidden = shown >= total;
-    moreBtn.textContent = `もっと見る（残り${total - shown}件）`;
+    moreBtn.hidden = shown >= open.length;
+    moreBtn.textContent = `もっと見る（残り${open.length - shown}件）`;
+    placeAds();
+    // how many conditions are active: shown on the floating button, and the reset button appears
+    const active = state.cats.size + (state.when !== "all") + (state.area !== "all") + state.tags.size + (state.q ? 1 : 0);
+    fabN.hidden = !active;
+    fabN.textContent = active;
+    resetBtn.hidden = !active;
+    updateCounts();
+    updateSummary();
   }
 
-  function single(selector, key) {
-    document.querySelectorAll(selector).forEach((btn) =>
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(selector).forEach((b) => b.classList.toggle("is-on", b === btn));
-        state[key] = btn.dataset[key];
-        state.limit = PAGE;
-        render();
-      })
-    );
+  // Each button shows how many events you would get by choosing it, given the other filters.
+  const countIf = (patch) => { const st = { ...state, ...patch }; let n = 0; for (const el of cards) if (matches(el, st)) n++; return n; };
+  function setN(btn, n) { btn.querySelector(".n").textContent = n; btn.classList.toggle("is-empty", n === 0); }
+  function updateCounts() {
+    for (const b of genreBtns) setN(b, countIf({ cats: new Set([b.dataset.genre]) }));
+    for (const b of whenBtns) if (b.dataset.when !== "custom") setN(b, countIf({ when: b.dataset.when }));
+    for (const b of condBtns) {
+      const tags = new Set(state.tags); tags.add(b.dataset.tag);
+      if (b.dataset.tag === "free") tags.delete("paid"); else if (b.dataset.tag === "paid") tags.delete("free");
+      setN(b, countIf({ tags }));
+    }
   }
-  single("[data-when]", "when");
-  single("[data-cat]", "cat");
 
-  document.getElementById("area").addEventListener("change", (e) => {
+  // Phones: the folded filter bar lists what is chosen.
+  const qb = document.getElementById("quickbar");
+  const qbToggle = document.getElementById("qbToggle");
+  const qbSum = document.getElementById("qbSum");
+  const label = (b) => b.querySelector(".name") ? b.querySelector(".name").textContent : b.textContent.replace(/\d+$/, "").trim();
+  function updateSummary() {
+    const parts = [];
+    if (state.q) parts.push(`「${state.q}」`);
+    if (state.area !== "all") parts.push(areaEl.options[areaEl.selectedIndex].text.replace(/（\d+）$/, ""));
+    genreBtns.forEach((b) => { if (state.cats.has(b.dataset.genre)) parts.push(label(b)); });
+    if (state.when === "custom") parts.push(customLabel.textContent);
+    else if (state.when !== "all") parts.push(label(whenBtns.find((b) => b.dataset.when === state.when)));
+    condBtns.forEach((b) => { if (state.tags.has(b.dataset.tag)) parts.push(label(b)); });
+    qbSum.textContent = parts.length ? parts.join("・") : "すべてのイベント";
+  }
+  function fold(f) { qb.classList.toggle("is-folded", f); qbToggle.setAttribute("aria-expanded", String(!f)); }
+  // Phones: first visit opens the filters; from the second visit they start folded (or as the visitor last left them),
+  // so the events are on screen sooner. Storage may be blocked; then the filters just stay open.
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+  if (window.matchMedia("(max-width: 960px)").matches) {
+    const saved = store.get("ea_fold");
+    if (saved === "1" || (saved === null && store.get("ea_visited"))) fold(true);
+  }
+  store.set("ea_visited", "1");
+  qbToggle.addEventListener("click", () => {
+    const f = !qb.classList.contains("is-folded");
+    fold(f); store.set("ea_fold", f ? "1" : "0");
+  });
+
+  const fabN = document.getElementById("fabN");
+  const resetBtn = document.getElementById("reset");
+  const allBtn = document.querySelector("[data-genre-all]");
+  const genreBtns = Array.from(document.querySelectorAll("[data-genre]"));
+  const whenBtns = Array.from(document.querySelectorAll(".pill[data-when]"));
+
+  function syncGenres() {
+    for (const b of genreBtns) {
+      const on = state.cats.has(b.dataset.genre);
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on);
+    }
+    allBtn.classList.toggle("is-on", !state.cats.size);
+    allBtn.setAttribute("aria-pressed", !state.cats.size);
+  }
+  // genres: any number can be on; "すべて" turns them all off
+  genreBtns.forEach((b) => b.addEventListener("click", () => {
+    const id = b.dataset.genre;
+    state.cats.has(id) ? state.cats.delete(id) : state.cats.add(id);
+    syncGenres(); state.limit = PAGE; render();
+  }));
+  allBtn.addEventListener("click", () => { state.cats.clear(); syncGenres(); state.limit = PAGE; render(); });
+
+  function setWhen(v) {
+    state.when = v;
+    whenBtns.forEach((b) => { const on = b.dataset.when === v; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
+    if (v !== "custom") closeCal();
+  }
+  // one period at a time; tapping the chosen one again turns it off. 時期指定 opens the calendar instead.
+  whenBtns.forEach((b) => b.addEventListener("click", () => {
+    if (b.dataset.when === "custom") { setWhen("custom"); openCal(); }
+    else setWhen(state.when === b.dataset.when ? "all" : b.dataset.when);
+    state.limit = PAGE; render();
+  }));
+
+  /* ---------- range calendar ---------- */
+  const holidays = new Set(window.HOLIDAYS || []);
+  const cal = document.getElementById("calPanel");
+  const calGrid = document.getElementById("calGrid");
+  const calTitle = document.getElementById("calTitle");
+  const calHint = document.getElementById("calHint");
+  const customBtn = document.querySelector('.pill[data-when="custom"]');
+  const customLabel = document.getElementById("customLabel");
+  const rangeClear = document.getElementById("rangeClear");
+  let view = new Date(today.getFullYear(), today.getMonth(), 1);
+  const md = (s) => { const [, m, d] = s.split("-"); return `${+m}/${+d}`; };
+
+  function drawCal() {
+    calTitle.textContent = `${view.getFullYear()}年 ${view.getMonth() + 1}月`;
+    const head = ["日", "月", "火", "水", "木", "金", "土"].map((w, i) =>
+      `<span class="cal-dow${i === 0 ? " is-sun" : i === 6 ? " is-sat" : ""}">${w}</span>`).join("");
+    const first = view.getDay();
+    const days = new Date(view.getFullYear(), view.getMonth() + 1, 0).getDate();
+    let cells = "<span></span>".repeat(first);
+    for (let d = 1; d <= days; d++) {
+      const date = new Date(view.getFullYear(), view.getMonth(), d);
+      const k = iso(date), w = date.getDay();
+      const cls = ["cal-day"];
+      if (w === 0 || holidays.has(k)) cls.push("is-sun"); else if (w === 6) cls.push("is-sat");
+      if (k === iso(today)) cls.push("is-today");
+      if (range.from && range.to && k >= range.from && k <= range.to) cls.push("in-range");
+      if (k === range.from) cls.push("is-start");
+      if (k === range.to) cls.push("is-end");
+      const past = k < iso(today);
+      cells += `<button type="button" class="${cls.join(" ")}" data-day="${k}"${past ? " disabled" : ""} aria-pressed="${k >= range.from && k <= range.to && !!range.from}">${d}</button>`;
+    }
+    calGrid.innerHTML = head + cells;
+    // no going back before this month
+    cal.querySelector('[data-step="-1"]').disabled = view <= new Date(today.getFullYear(), today.getMonth(), 1);
+    calHint.textContent = !range.from ? "はじまりの日を押してください"
+      : !range.done ? "おわりの日を押してください（1日だけなら同じ日をもう一度）"
+      : `${md(range.from)}${range.to !== range.from ? "〜" + md(range.to) : ""} で絞り込んでいます`;
+  }
+  function syncCustom() {
+    const set = !!range.from;
+    customLabel.textContent = set ? md(range.from) + (range.to && range.to !== range.from ? "〜" + md(range.to) : "") : "時期指定";
+    rangeClear.hidden = !set;
+  }
+  function openCal() {
+    if (range.from) { const [y, m] = range.from.split("-"); view = new Date(+y, +m - 1, 1); }
+    cal.hidden = false; customBtn.setAttribute("aria-expanded", "true"); drawCal();
+  }
+  function closeCal() {
+    cal.hidden = true; customBtn.setAttribute("aria-expanded", "false");
+  }
+  calGrid.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-day]");
+    if (!b || b.disabled) return;
+    const k = b.dataset.day;
+    if (range.done || k < range.from) { range.from = range.to = k; range.done = false; }  // new start
+    else { range.to = k; range.done = true; }                                           // end day
+    syncCustom(); drawCal(); state.limit = PAGE; render();
+  });
+  cal.querySelectorAll(".cal-nav").forEach((b) => b.addEventListener("click", () => {
+    view = new Date(view.getFullYear(), view.getMonth() + Number(b.dataset.step), 1); drawCal();
+  }));
+  document.getElementById("calDone").addEventListener("click", () => {
+    if (!range.from) setWhen("all");
+    range.done = true; closeCal(); syncCustom(); state.limit = PAGE; render();
+  });
+  function clearRange() { range.from = range.to = ""; range.done = true; syncCustom(); }
+  rangeClear.addEventListener("click", () => { clearRange(); setWhen("all"); state.limit = PAGE; render(); });
+
+  const areaEl = document.getElementById("area");
+  areaEl.addEventListener("change", (e) => {
     state.area = e.target.value; state.limit = PAGE; render();
   });
-  document.querySelectorAll("input[data-tag]").forEach((cb) =>
-    cb.addEventListener("change", () => {
-      cb.checked ? state.tags.add(cb.dataset.tag) : state.tags.delete(cb.dataset.tag);
-      state.limit = PAGE; render();
-    })
-  );
+  // conditions: multi-select chips, all must match
+  const condBtns = Array.from(document.querySelectorAll(".cond-btn[data-tag]"));
+  function syncConds() {
+    for (const b of condBtns) {
+      const on = state.tags.has(b.dataset.tag);
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on);
+    }
+  }
+  condBtns.forEach((b) => b.addEventListener("click", () => {
+    const t = b.dataset.tag;
+    state.tags.has(t) ? state.tags.delete(t) : state.tags.add(t);
+    // 無料 and 有料 exclude each other
+    if (state.tags.has(t) && (t === "free" || t === "paid")) state.tags.delete(t === "free" ? "paid" : "free");
+    syncConds(); state.limit = PAGE; render();
+  }));
   let timer;
   document.getElementById("q").addEventListener("input", (e) => {
     clearTimeout(timer);
     timer = setTimeout(() => { state.q = e.target.value.trim().toLowerCase(); state.limit = PAGE; render(); }, 150);
   });
   moreBtn.addEventListener("click", () => { state.limit += PAGE; render(); });
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest(".same-more button");
+    if (b) { expanded.add(b.dataset.k); render(); return; }
+    // 公式未確認: tap to show what it means (no hover on phones)
+    const u = e.target.closest(".unverified");
+    if (u) {
+      const note = u.closest(".body").querySelector(".unv-note");
+      note.hidden = !note.hidden;
+      u.setAttribute("aria-expanded", String(!note.hidden));
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    state.cats.clear(); syncGenres(); setWhen("all"); clearRange();
+    state.area = "all"; document.getElementById("area").value = "all";
+    state.tags.clear(); syncConds();
+    state.q = ""; document.getElementById("q").value = "";
+    state.limit = PAGE; render();
+  });
+
+  // floating button: back to the conditions from anywhere in the list
+  document.getElementById("toFilters").addEventListener("click", () => {
+    fold(false);
+    const narrow = window.matchMedia("(max-width: 960px)").matches;
+    const target = document.getElementById("quickbar");
+    const top = target.getBoundingClientRect().top + window.scrollY - (narrow ? 8 : 24);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+  });
 
   render();
 })();
