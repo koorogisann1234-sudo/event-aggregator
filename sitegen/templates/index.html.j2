@@ -23,7 +23,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+  {# Web fonts load without blocking the first paint; text shows in the system font until they arrive. #}
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="{{ base }}static/style.css?v={{ build_id }}">
   <script type="application/ld+json">{{ json_ld|safe }}</script>
   {% if ga4 %}
@@ -68,7 +70,7 @@
       <ol class="strip">
         {% for p in picks["items"] %}
         <li class="strip-card cat-{{ p.category }}"><a href="{{ p.url }}" target="_blank" rel="noopener">
-          {% if p.photo %}<img src="{{ base }}static/photos/{{ p.photo }}" alt="" loading="lazy" width="480" height="320">{% endif %}
+          {% if p.photo %}{# WebP; the first picture is the largest thing on a phone screen, so it loads first. #}<img src="{{ base }}static/photos/{{ p.photo|replace('.jpg', '.webp') }}" alt="" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} width="480" height="320">{% endif %}
           <span class="strip-body">
             <span class="pick-meta"><span class="pick-dot" aria-hidden="true"></span>{{ p.genre }}<span class="pick-day">{{ p.day }}</span></span>
             <span class="pick-title">{{ p.title }}</span>
@@ -156,7 +158,7 @@
           </div>
           <span class="stop" aria-hidden="true"></span>
           <div class="body">
-            {% if e.photo %}<span class="thumb" aria-hidden="true"><img src="{{ base }}static/photos/{{ e.photo }}" alt="" loading="lazy" width="480" height="320"></span>{% endif %}
+            {% if e.photo %}<span class="thumb" aria-hidden="true">{% set ph = e.photo|replace('.jpg', '') %}<img src="{{ base }}static/photos/{{ ph }}-s.webp" srcset="{{ base }}static/photos/{{ ph }}-s.webp 240w, {{ base }}static/photos/{{ ph }}.webp 480w" sizes="(max-width: 600px) 112px, 200px" alt="" loading="lazy" width="480" height="320"></span>{% endif %}
             {# Genre first and strong; the area as a small chip beside it. The venue itself is on the linked page. #}
             <p class="meta"><span class="genre">{{ ic(cat_icons[e.category]) }}{{ e.subcategory_label or e.category_label }}</span>{% if e.area_label %}<span class="area">{{ e.area_label }}</span>{% endif %}</p>
             <h3 class="title"><a href="{{ e.url }}" target="_blank" rel="noopener" title="{{ e.title }}">{{ e.title }}</a></h3>
