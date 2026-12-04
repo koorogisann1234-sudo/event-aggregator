@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f2f4f7">
+  {# A month that has ended: kept so old links do not 404, but not indexed and not in the sitemap. #}
+  <meta name="robots" content="noindex, follow">
+  <title>{{ page.title }}</title>
+  <meta name="description" content="{{ page.description }}">
+  {% if gsc %}<meta name="google-site-verification" content="{{ gsc }}">{% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ base }}static/style.css?v={{ build_id }}">
+  {% if ga4 %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga4 }}"></script>
+  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "{{ ga4 }}");</script>
+  {% endif %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ base }}"><span class="brand-mark" aria-hidden="true"></span>首都圏イベントまとめ</a>
+  <p class="updated">{{ built_at }} 更新</p>
+</header>
+
+<div class="wrap layout narrow">
+  <div class="intro">
+    <nav class="crumbs" aria-label="パンくずリスト"><ol>
+      {% for name, path in page.crumbs %}<li>{% if not loop.last %}<a href="{{ base }}{{ path }}">{{ name }}</a>{% else %}<span aria-current="page">{{ name }}</span>{% endif %}</li>{% endfor %}
+    </ol></nav>
+    <h1 class="hero-title is-sub">{{ page.h1 }}</h1>
+    <p class="hero-lead">{{ page.y }}年{{ page.m }}月のイベントは、すべて終了しました。これから開かれるイベントは、こちらから探せます。</p>
+    <ul class="browse-list past-next">
+      {% for name, path in current_months %}<li><a href="{{ base }}{{ path }}">{{ name }}</a></li>{% endfor %}
+      <li><a href="{{ base }}">今週末のイベントをトップで見る</a></li>
+    </ul>
+  </div>
+</div>
+
+<nav class="browse" aria-label="ジャンル・エリア・月から探す">
+  <div class="wrap narrow">
+    <h2 class="browse-h">ジャンル・エリア・月から探す</h2>
+    {% for title, key in [("ジャンル", "genre"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
+    {% if browse[key] %}
+    <h3 class="browse-sub">{{ title }}</h3>
+    <ul class="browse-list">
+      {% for name, path, n in browse[key] %}<li><a href="{{ base }}{{ path }}">{{ name }}<span class="n">{{ n }}</span></a></li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% endfor %}
+  </div>
+</nav>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>掲載情報は各情報源（{{ sources|join('、') }}）から自動で集めたものです。日時・料金・開催の有無は変わることがあるので、お出かけ前に必ず公式ページで確認してください。</p>
+    {% if ga4 %}<p>このサイトは、よく見られているイベントを知るために Google アナリティクスを使っています。集めるのは匿名の利用状況（見たページ、押したリンクなど）で、個人を特定する情報は集めていません。</p>{% endif %}
+  </div>
+</footer>
+</body>
+</html>

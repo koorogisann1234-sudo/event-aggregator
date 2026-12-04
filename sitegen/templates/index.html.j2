@@ -52,6 +52,8 @@
       <h1 class="hero-title is-sub">{{ page.h1 }}</h1>
       <p class="hero-meta"><span class="led" aria-hidden="true"></span>いま <strong>{{ events|length }}</strong> 件を掲載しています</p>
       <p class="hero-lead">{{ page.lead }}</p>
+      {% if page.text %}<p class="page-text">{{ page.text }}</p>{% endif %}
+      {% if page.facts %}<ul class="page-facts">{% for label, v in page.facts %}<li>{{ label }}<span class="n">{{ v }}</span></li>{% endfor %}</ul>{% endif %}
       {% else %}
       <h1 class="hero-title">今週末、<br class="sp">どこ行く？</h1>
       <p class="hero-meta"><span class="led" aria-hidden="true"></span>いま <strong>{{ events|length }}</strong> 件のイベントを掲載しています</p>

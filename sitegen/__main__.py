@@ -350,14 +350,90 @@ def _pages(events: list[dict], genres: dict, today: date) -> list[dict]:
         last = (date(y + (m == 12), m % 12 + 1, 1) - timedelta(days=1))
         sub = [e for e in events if _overlaps(e, max(first, today), last)]
         if sub:
-            pages.append({"path": f"month/{y}-{m:02d}/", "events": sub, "kind": "month",
+            pages.append({"path": f"month/{y}-{m:02d}/", "events": sub, "kind": "month", "first": max(first, today), "last": last,
                           "title": f"{y}年{m}月のイベント｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ",
                           "h1": f"{y}年{m}月の首都圏イベント",
                           "lead": f"{y}年{m}月に東京・神奈川・埼玉・千葉で開かれるイベントを{len(sub)}件まとめています。",
                           "description": f"{y}年{m}月に首都圏（東京・神奈川・埼玉・千葉）で開かれるイベント{len(sub)}件。スポーツ、グルメ、アート、体験など。",
                           "crumbs": [home, (f"{y}年{m}月", f"month/{y}-{m:02d}/")]})
         y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    for p in pages[1:]:
+        _page_text(p, today)
     return pages
+
+
+def _page_text(page: dict, today: date) -> None:
+    """Facts written from this page's own events, so each landing page says something no other page says.
+
+    Google treats template pages that only swap a place or genre name as low value ("scaled content").
+    The breakdowns here (main kinds, areas or genres, this weekend, free, ongoing, next date) differ page by page
+    and change with the data.
+    """
+    from collections import Counter
+    sub = page["events"]
+    n = len(sub)
+    wd = today.weekday()
+    sat = today - timedelta(1) if wd == 6 else today + timedelta(5 - wd)
+    sun = sat + timedelta(1)
+    weekend = sum(_overlaps(e, max(sat, today), sun) for e in sub)
+    free = sum(bool(e["free"]) for e in sub)
+    ongoing = sum(bool(e["ongoing"]) for e in sub)
+    if page["kind"] == "month":  # a month page talks about its own month: first dates inside it, not "now"
+        first, last = page["first"], page["last"]
+        starts = [date.fromisoformat(r.split("~")[0]) for e in sub for r in e["ranges"]]
+        upcoming = sorted(d for d in starts if first <= d <= last and d > today)
+        ongoing = sum(any(date.fromisoformat(r.split("~")[0]) < first <= date.fromisoformat(r.split("~")[1]) for r in e["ranges"]) for e in sub)
+    else:
+        upcoming = sorted(date.fromisoformat(e["start"]) for e in sub if date.fromisoformat(e["start"]) > today)
+    kinds = Counter(e["subcategory_label"] for e in sub if e["subcategory_label"]).most_common(3)
+    if page["kind"] == "area":
+        spread = Counter(e["category_label"] for e in sub).most_common(3)
+        spread_txt = "ジャンル別では" + "、".join(f"{k}が{v}件" for k, v in spread)
+    elif page["kind"] in ("genre", "month"):
+        spread = Counter(e["area_label"] for e in sub if e["area_label"]).most_common(3)
+        spread_txt = "エリア別では" + "、".join(f"{k}が{v}件" for k, v in spread)
+    else:
+        spread_txt = ""
+    place = {"genre": "首都圏", "month": "首都圏"}.get(page["kind"], AREA_LABELS.get(page.get("area", ""), "首都圏"))
+    parts = []
+    if kinds:
+        parts.append("多いのは" + "、".join(f"{k}（{v}件）" for k, v in kinds) + "です。")
+    if spread_txt:
+        parts.append(spread_txt + "です。")
+    if page["kind"] != "month":
+        parts.append(f"今度の週末（{_fmt(sat)}・{_fmt(sun)}）に{place}で開かれるのは{weekend}件" +
+                     (f"、無料で参加できるのは{free}件です。" if free else "です。"))
+    if ongoing and page["kind"] == "month":
+        when = "いまの時点で" if page["first"].day != 1 else "月の初めの時点で"  # the current month starts today, not on the 1st
+        parts.append(f"{when}すでに始まっていて、期間内ならいつでも行けるものが{ongoing}件あります。")
+    elif ongoing:
+        parts.append(f"いま開催中で、期間内ならいつでも行けるものが{ongoing}件あります。")
+    if upcoming and page["kind"] == "month":
+        parts.append(f"{'これから' if page['first'].day != 1 else 'この月で'}最初に始まるのは{_fmt(upcoming[0])}のイベントです。")
+    elif upcoming:
+        parts.append(f"次に始まるのは{_fmt(upcoming[0])}のイベントです。")
+    page["text"] = "".join(parts)
+    page["facts"] = [(label, v) for label, v in
+                     [("今度の週末", weekend), ("無料", free), ("開催中", ongoing)] if v] if page["kind"] != "month" else \
+                    [(label, v) for label, v in [("無料", free), ("月初めから開催中", ongoing)] if v]
+
+
+def _past_month_pages(today: date, months_back: int = 3) -> list[dict]:
+    """Month pages for the last few months, kept after the month ends.
+
+    Without them, /month/2026-11/ would vanish when November ends and anyone (or Google) following an old link
+    would hit a 404. They say the month is over, point to the current months, and are noindex and left out of the sitemap.
+    """
+    out = []
+    y, m = today.year, today.month
+    for _ in range(months_back):
+        y, m = (y - 1, 12) if m == 1 else (y, m - 1)
+        out.append({"path": f"month/{y}-{m:02d}/", "events": [], "kind": "month_past", "y": y, "m": m,
+                    "title": f"{y}年{m}月のイベント（終了）｜首都圏イベントまとめ",
+                    "h1": f"{y}年{m}月の首都圏イベント", "lead": "", "text": "", "facts": [],
+                    "description": f"{y}年{m}月のイベントは終了しました。今月と来月の首都圏のイベントをご覧ください。",
+                    "crumbs": [("トップ", ""), (f"{y}年{m}月", f"month/{y}-{m:02d}/")]})
+    return out
 
 
 def _browse_links(pages: list[dict]) -> dict:
@@ -404,6 +480,7 @@ def build() -> Path:
     site = _site_conf()
     pages = _pages(events, genres, today)
     browse = _browse_links(pages)
+    past = _past_month_pages(today)
     common = dict(
         today=today,
         today_label=_fmt(today),
@@ -443,7 +520,17 @@ def build() -> Path:
         out = DIST / page["path"] / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(html, encoding="utf-8")
-    (DIST / "sitemap.xml").write_text(_sitemap(pages, site["site_url"], today), encoding="utf-8")
+    past_tpl = env.get_template("month_past.html.j2")
+    current_months = [(p["h1"], p["path"]) for p in pages if p["kind"] == "month"]
+    for page in past:
+        out = DIST / page["path"] / "index.html"
+        if out.exists():
+            continue  # never overwrite a live page
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(past_tpl.render(**common, page=page, base="../" * page["path"].count("/"),
+                                       current_months=current_months, sources=sorted({e["source"] for e in events})),
+                       encoding="utf-8")
+    (DIST / "sitemap.xml").write_text(_sitemap(pages, site["site_url"], today), encoding="utf-8")  # past months are not listed
     print(f"{len(events)}件のイベントで生成しました: {DIST / 'index.html'}（ほかに検索用のページ {len(pages) - 1} ページ）")
     return DIST
 

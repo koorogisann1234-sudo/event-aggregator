@@ -343,3 +343,12 @@ a.brand { color: inherit; text-decoration: none; }
 .browse-list a[aria-current="page"] { border-color: var(--accent); background: #eaf0ff; color: #1b3f9e; }
 .browse-list .n { padding: 1px 7px; border-radius: 9999px; background: var(--soft); color: var(--muted); font-family: var(--num); font-weight: 600; font-size: .78rem; }
 .browse-list .n::after { content: "件"; margin-left: 1px; font-family: "BIZ UDPGothic", sans-serif; font-weight: 400; font-size: .66rem; }
+
+/* landing pages: facts written from the page's own events */
+.page-text { margin: 10px 0 0; color: var(--muted); font-size: .95rem; line-height: 1.8; max-width: 40em; }
+.page-facts { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.page-facts li { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 12px; border-radius: 9999px; background: var(--panel);
+  border: 1px solid var(--rule); font-family: var(--disp); font-weight: 700; font-size: .85rem; }
+.page-facts .n { padding: 1px 8px; border-radius: 9999px; background: #eaf0ff; color: #1b3f9e; font-family: var(--num); font-weight: 700; font-size: .9rem; }
+.page-facts .n::after { content: "件"; margin-left: 1px; font-family: "BIZ UDPGothic", sans-serif; font-weight: 400; font-size: .7rem; }
+.past-next { margin-top: 20px; }
