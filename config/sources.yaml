@@ -67,6 +67,44 @@ sources:
     local_only: true   # event pages are refused from cloud (GitHub Actions) IPs; run from the Mac only
     enabled: true
 
+  # ---- 公式の会場（展覧会一覧ページから展覧会ページを拾う。中身は Claude Code が読む）
+  # 2026-12-04 にサイトポリシーを確認：自動収集の禁止なし、リンク自由（東博）／リンクの規定なし（新美）。
+  # 見送り：国立西洋美術館（リンクは非商業目的に限る）、東京都写真美術館（リンクに事前連絡が必要）、
+  #         森美術館（規約未確認）、東京都現代美術館（一覧が JavaScript 表示）。これらは月1回の Web 検索で拾う。
+  - id: tnm
+    name: 東京国立博物館
+    kind: venue
+    list_url: https://www.tnm.jp/modules/r_exhibition/index.php?controller=ctg&cid=1
+    link: 'tnm\.jp/modules/r_free_page/index\.php\?id=\d+'
+    title_must: '特別展'
+    rating: "○"
+    enabled: true
+
+  - id: nact
+    name: 国立新美術館
+    kind: venue
+    list_url: https://www.nact.jp/exhibition_special/
+    link: 'nact\.jp/exhibition_special/20\d\d/[^/]+/$'
+    title_must: '開催中|開催予定'
+    rating: "○"
+    enabled: true
+
+  # ---- プロスポーツの観戦（日程は事実情報。リンク自由、自動収集の禁止なし：2026-12-04 確認）
+  # 首都圏のスタジアム・アリーナでのホームゲームだけ。同じクラブの試合は1枚のカードにまとまる。
+  - id: jleague
+    name: Jリーグ
+    kind: web
+    url: https://www.jleague.jp/match/
+    rating: "○"
+    enabled: true
+
+  - id: bleague
+    name: Bリーグ
+    kind: web
+    url: https://www.bleague.jp/schedule/
+    rating: "○"
+    enabled: true
+
   - id: web_search
     # 公開ページの出典欄に出る名前。中身は Claude Code が WebSearch で探して URL を追加したもの（config/search_queries.yaml）
     name: Web 検索

@@ -2,9 +2,17 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f2f4f7">
+  <meta name="theme-color" content="#ffffff">
+  {# Home-screen web app: added from Safari / Chrome, it opens full screen without the address bar. #}
+  <link rel="manifest" href="{{ base }}static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{{ base }}static/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ base }}static/app-icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="イベントまとめ">
   {# Each page (top, genre, area, area x genre, month) has its own title / description / canonical; see _pages() in __main__.py #}
   <title>{{ page.title }}</title>
   <meta name="description" content="{{ page.description }}">
@@ -83,6 +91,13 @@
 
     <main class="timetable">
       {# All filters in one place, right above the list. Genre and conditions are multi-select chips that light up. #}
+      {# iPhone Safari, second visit on: how to add the site to the home screen. Hidden for good once closed; app.js decides. #}
+      <div class="a2hs" id="a2hs" role="note" hidden>
+        <img src="{{ base }}static/apple-touch-icon.png" alt="" width="40" height="40">
+        <p><b>ホーム画面に追加すると、アプリのように全画面で見られます</b>
+          <span>下の共有ボタン<svg class="a2hs-share" viewBox="0 0 24 24" aria-label="共有"><path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>から「ホーム画面に追加」</span></p>
+        <button type="button" class="a2hs-close" id="a2hsClose" aria-label="この案内を閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
       <section class="quickbar" id="quickbar" aria-label="絞り込み">
         {# Phones and tablets: the list only shows what is chosen; the filters open as a panel from the bottom of the screen. #}
         <button type="button" class="qb-toggle" id="qbToggle" aria-expanded="false" aria-controls="qbBody" aria-haspopup="dialog">

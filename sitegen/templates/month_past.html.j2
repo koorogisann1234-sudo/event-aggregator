@@ -2,9 +2,17 @@
 <html lang="ja">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#f2f4f7">
+  <meta name="theme-color" content="#ffffff">
+  {# Home-screen web app: added from Safari / Chrome, it opens full screen without the address bar. #}
+  <link rel="manifest" href="{{ base }}static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{{ base }}static/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ base }}static/app-icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="イベントまとめ">
   {# A month that has ended: kept so old links do not 404, but not indexed and not in the sitemap. #}
   <meta name="robots" content="noindex, follow">
   <title>{{ page.title }}</title>

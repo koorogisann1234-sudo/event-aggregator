@@ -91,6 +91,18 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .qb-foot { display: flex; align-items: center; gap: 16px; margin-top: 20px; }
 .reset { border: 0; background: none; padding: 8px 4px; min-height: 40px; color: var(--accent); font-weight: 700; font-size: .85rem; text-decoration: underline; text-underline-offset: 4px; }
 
+/* "add to home screen" note (iPhone Safari only, shown by app.js) */
+.a2hs { display: flex; align-items: center; gap: 12px; margin: 24px 0 0; padding: 12px 6px 12px 12px; background: var(--panel);
+  border: 1px solid var(--line); border-radius: 10px; }
+.a2hs[hidden] { display: none; }
+.a2hs img { flex: none; width: 40px; height: 40px; border-radius: 9px; }
+.a2hs p { margin: 0; flex: 1; min-width: 0; font-size: .82rem; line-height: 1.5; }
+.a2hs b { display: block; font-size: .86rem; }
+.a2hs span { color: var(--muted); }
+.a2hs-share { width: 16px; height: 16px; margin: 0 2px; vertical-align: -3px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.a2hs-close { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; background: none; color: var(--muted); }
+.a2hs-close svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+
 /* floating button: back to the filters from anywhere */
 .fab { position: fixed; right: 20px; bottom: 20px; z-index: 20; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px;
   border: 0; border-radius: 9999px; background: var(--accent); color: #fff; font-weight: 700; font-size: .92rem;
@@ -281,7 +293,8 @@ button { font: inherit; cursor: pointer; color: inherit; }
 @media (max-width: 960px) {
   .layout { padding-top: 28px; }
   .quickbar { margin-top: 24px; }
-  .fab { right: 16px; bottom: 16px; }
+  /* full-screen home-screen app: keep clear of the iPhone home bar and the notch in landscape */
+  .fab { right: calc(16px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); }
   .f-label { margin: 20px 0 10px; }
   .lines-row, .when, .conds { gap: 6px; }
   .chip { padding: 0 12px; font-size: .84rem; }

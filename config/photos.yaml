@@ -26,6 +26,11 @@ rules:
     words: "イルミネーション|ルミネーション|イルミ|ライトアップ|ランタン|光の祭|光の庭"
   - photos: [night-bay.jpg]
     words: "夜の体験|ナイトクルーズ|屋形船|クルーズ|夜景|夜市|天体|星空"
+  # 観戦（Unsplash: stadium = ARU18GpF6QQ、arena = 6FLMugSqXhg。どちらも人は写っていない）
+  - photos: [stadium.jpg]
+    words: "J1リーグ|Jリーグ|サッカー観戦"
+  - photos: [arena.jpg]
+    words: "Bリーグ|バスケットボール観戦"
   - photos: [cycling.jpg]
     categories: [sports]
     words: "自転車|サイクル|トライアスロン|ブルべ|brm|クリテリウム|ヒルクライム|ロード"

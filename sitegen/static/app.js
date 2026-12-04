@@ -390,6 +390,24 @@
     window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
   });
 
+  // iPhone / iPad Safari, from the second visit: how to put the site on the home screen (it then opens full screen).
+  // Not shown when already opened from the home screen, in other browsers or in-app browsers, or once closed.
+  (function homeScreenNote() {
+    const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
+    const ua = navigator.userAgent;
+    const ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Line\/|Instagram|FBAN|FBAV/.test(ua);
+    const standalone = navigator.standalone === true || window.matchMedia("(display-mode: standalone)").matches;
+    const seen = store.get("ea_visited");
+    store.set("ea_visited", "1");
+    if (!ios || !safari || standalone || !seen || store.get("ea_a2hs") === "closed") return;
+    const note = document.getElementById("a2hs");
+    if (!note) return;
+    note.hidden = false;
+    document.getElementById("a2hsClose").addEventListener("click", () => { note.hidden = true; store.set("ea_a2hs", "closed"); });
+  })();
+
   // Google Analytics 4 (only when config/site.yaml has a measurement id): which events people open.
   // Used later for "popular" picks and to see which genres and areas get interest.
   document.addEventListener("click", (e) => {

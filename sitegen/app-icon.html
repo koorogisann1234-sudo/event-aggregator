@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Source of the home-screen icons (sitegen/static/app-icon-*.png). Regenerate (512x512), then resize with sips:
+     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+       --window-size=512,512 --screenshot=sitegen/static/app-icon-512.png sitegen/app-icon.html
+     sips -z 192 192 sitegen/static/app-icon-512.png --out sitegen/static/app-icon-192.png
+     sips -z 180 180 sitegen/static/app-icon-512.png --out sitegen/static/apple-touch-icon.png
+     Full-bleed square: iOS and Android round the corners themselves. The calendar sits inside the
+     central 80% so Android's round "maskable" crop never cuts it. -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  html, body { margin: 0; width: 512px; height: 512px; overflow: hidden; background: #2457d6; }
+  svg { display: block; }
+</style>
+</head>
+<body>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <!-- calendar sheet -->
+  <rect x="126" y="140" width="260" height="236" rx="34" fill="#ffffff"/>
+  <!-- header band -->
+  <path d="M160 140h192a34 34 0 0 1 34 34v30H126v-30a34 34 0 0 1 34-34z" fill="#c9d8ff"/>
+  <!-- rings -->
+  <rect x="186" y="112" width="22" height="58" rx="11" fill="#ffffff"/>
+  <rect x="304" y="112" width="22" height="58" rx="11" fill="#ffffff"/>
+  <!-- the site's blue dot, on "this weekend" -->
+  <circle cx="300" cy="296" r="34" fill="#2457d6"/>
+  <!-- other days -->
+  <g fill="#c9d8ff">
+    <circle cx="180" cy="256" r="12"/><circle cx="232" cy="256" r="12"/>
+    <circle cx="180" cy="320" r="12"/><circle cx="232" cy="320" r="12"/>
+  </g>
+</svg>
+</body>
+</html>

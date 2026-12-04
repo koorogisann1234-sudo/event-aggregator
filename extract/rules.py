@@ -79,6 +79,8 @@ def classify(cand: dict, today: date) -> dict:
     sub = _subcategory(title) or _subcategory(desc)  # the title says what the event is; descriptions wander
     if cand["source_id"] == "sportsentry" and (sub is None or SUB_TO_CAT.get(sub) != "sports"):
         sub = _subcategory(raw.get("sport_category") or "") or "trial"  # every sportsentry event is a sport
+    if cand["source_id"] in ("jleague", "bleague"):
+        sub = "watching"  # league home games
     price = (raw.get("price") or "").strip()
 
     tags: list[str] = []
@@ -90,6 +92,8 @@ def classify(cand: dict, today: date) -> dict:
         tags.append("weekend")
     if "初心者" in text or "はじめて" in text or "入門" in text:
         tags.append("beginner")
+    if cand["source_id"] in ("jleague", "bleague"):
+        tags.append("watch")
 
     if not start:
         verdict, reason = "insufficient_info", "開催日が項目にない"

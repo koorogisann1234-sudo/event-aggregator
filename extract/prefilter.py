@@ -9,7 +9,7 @@ from datetime import date
 from extract.store import _norm
 
 # Sources whose feed already carries date / venue fields: no need to read the page.
-STRUCTURED_SOURCES = {"tokyo_opendata", "doorkeeper", "connpass", "sportsentry", "peatix"}
+STRUCTURED_SOURCES = {"tokyo_opendata", "doorkeeper", "connpass", "sportsentry", "peatix", "jleague", "bleague"}
 
 _JP_DATE = re.compile(r"(\d{4})年(\d{1,2})月(\d{1,2})日")
 _ISO_DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
