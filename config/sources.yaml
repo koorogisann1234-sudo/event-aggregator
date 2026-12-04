@@ -68,7 +68,8 @@ sources:
     enabled: true
 
   - id: web_search
-    name: Web 検索（Claude Code が検索して URL を追加）
+    # 公開ページの出典欄に出る名前。中身は Claude Code が WebSearch で探して URL を追加したもの（config/search_queries.yaml）
+    name: Web 検索
     kind: web_search
     rating: "◎"
     role: discovery
