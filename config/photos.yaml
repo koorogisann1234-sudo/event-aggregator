@@ -21,6 +21,11 @@ rules:
     words: "勉強会|セミナー|ハッカソン|もくもく|ミートアップ|meetup|lt会|テック|エンジニア|プログラミング|講演"
   - photos: [drinks.jpg]
     words: "飲み|ビール|ワイン|日本酒|ハイボール|ウイスキー|酒|ポーカー|ボードゲーム|交流会|バー"
+  # 夜のイベント（Unsplash: illumination = 0rjagDlvXQg、night-bay = A5sn9-GUje0。どちらも人は写っていない）
+  - photos: [illumination.jpg]
+    words: "イルミネーション|ルミネーション|イルミ|ライトアップ|ランタン|光の祭|光の庭"
+  - photos: [night-bay.jpg]
+    words: "夜の体験|ナイトクルーズ|屋形船|クルーズ|夜景|夜市|天体|星空"
   - photos: [cycling.jpg]
     categories: [sports]
     words: "自転車|サイクル|トライアスロン|ブルべ|brm|クリテリウム|ヒルクライム|ロード"

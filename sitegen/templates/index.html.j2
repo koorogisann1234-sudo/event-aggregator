@@ -161,9 +161,9 @@
             {% if e.photo %}<span class="thumb" aria-hidden="true">{% set ph = e.photo|replace('.jpg', '') %}<img src="{{ base }}static/photos/{{ ph }}-s.webp" srcset="{{ base }}static/photos/{{ ph }}-s.webp 240w, {{ base }}static/photos/{{ ph }}.webp 480w" sizes="(max-width: 600px) 112px, 200px" alt="" loading="lazy" width="480" height="320"></span>{% endif %}
             {# Genre first and strong; the area as a small chip beside it. The venue itself is on the linked page. #}
             <p class="meta"><span class="genre">{{ ic(cat_icons[e.category]) }}{{ e.subcategory_label or e.category_label }}</span>{% if e.area_label %}<span class="area">{{ e.area_label }}</span>{% endif %}</p>
-            <h3 class="title"><a href="{{ e.url }}" target="_blank" rel="noopener" title="{{ e.title }}">{{ e.title }}</a></h3>
+            <h3 class="title"><a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a></h3>
             {% if e.time or e.price %}<p class="facts">{% if e.time %}<span>{{ ic("clock") }}{{ e.time|truncate(36, True, '…') }}</span>{% endif %}{% if e.price %}<span>{{ ic("wallet") }}{{ e.price|truncate(24, True, '…') }}</span>{% endif %}</p>{% endif %}
-            {% if e.summary %}<p class="summary">{{ e.summary }}</p>{% endif %}
+            {# No description line: only a few sources have one, so cards would look uneven. The title is the way in. #}
             <div class="foot">
               {% if e.tag_labels %}<ul class="tags">{% for t in e.tag_labels %}<li class="tag-{{ e.tags[loop.index0] }}">{{ t }}</li>{% endfor %}</ul>{% endif %}
               <span class="src">{{ e.source }}{% if not e.verified %}<button type="button" class="unverified" aria-expanded="false">公式未確認<span class="q" aria-hidden="true">?</span></button>{% endif %}</span>
