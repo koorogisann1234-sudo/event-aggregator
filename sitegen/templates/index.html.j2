@@ -84,11 +84,15 @@
     <main class="timetable">
       {# All filters in one place, right above the list. Genre and conditions are multi-select chips that light up. #}
       <section class="quickbar" id="quickbar" aria-label="絞り込み">
-        {# Phones: the filters can be folded away; the folded bar still shows what is chosen. #}
-        <button type="button" class="qb-toggle" id="qbToggle" aria-expanded="true" aria-controls="qbBody">
-          <span class="qb-t">{{ ic("search") }}絞り込み</span><span class="qb-sum" id="qbSum"></span><span class="qb-caret" aria-hidden="true"></span>
+        {# Phones and tablets: the list only shows what is chosen; the filters open as a panel from the bottom of the screen. #}
+        <button type="button" class="qb-toggle" id="qbToggle" aria-expanded="false" aria-controls="qbBody" aria-haspopup="dialog">
+          <span class="qb-sum" id="qbSum"></span><span class="qb-change">{{ ic("search") }}条件を変える</span>
         </button>
-        <div class="qb-body" id="qbBody">
+        <div class="qb-body" id="qbBody" aria-label="絞り込み">
+        <div class="sheet-head">
+          <p class="sheet-title">絞り込み</p>
+          <button type="button" class="sheet-close" id="sheetClose" aria-label="閉じる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
         <div class="qb-search">
           <label class="search-box">{{ ic("search") }}<input id="q" class="search" type="search" placeholder="キーワード（例: マラソン、日本酒、上野）" aria-label="キーワード"></label>
           <label class="select">
@@ -135,7 +139,12 @@
           <button type="button" class="chip cond-btn" data-tag="{{ id }}" aria-pressed="false"><span class="ck" aria-hidden="true"></span>{{ label }}<span class="n"></span></button>
           {% endfor %}
         </div>
+        <div class="sheet-foot">
+          <button type="button" class="sheet-reset" id="sheetReset">クリア</button>
+          <button type="button" class="sheet-apply" id="sheetApply">イベントを見る</button>
         </div>
+        </div>
+        <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
         <div class="qb-foot">
           <p class="result-count" id="count" aria-live="polite"></p>
           <button type="button" class="reset" id="reset" hidden>条件をすべてクリア</button>

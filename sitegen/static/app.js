@@ -153,6 +153,8 @@
     }
     const shown = shownItems.length;
     countEl.textContent = `${total}件のイベント`;
+    sheetApply.textContent = total ? `${total}件を見る` : "条件に合うイベントがありません";
+    sheetApply.disabled = !total;
     emptyEl.hidden = total !== 0;
     moreBtn.hidden = shown >= open.length;
     moreBtn.textContent = `もっと見る（残り${open.length - shown}件）`;
@@ -194,20 +196,40 @@
     condBtns.forEach((b) => { if (state.tags.has(b.dataset.tag)) parts.push(label(b)); });
     qbSum.textContent = parts.length ? parts.join("・") : "すべてのイベント";
   }
-  function fold(f) { qb.classList.toggle("is-folded", f); qbToggle.setAttribute("aria-expanded", String(!f)); }
-  // Phones: first visit opens the filters; from the second visit they start folded (or as the visitor last left them),
-  // so the events are on screen sooner. Storage may be blocked; then the filters just stay open.
-  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
-                  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
-  if (window.matchMedia("(max-width: 960px)").matches) {
-    const saved = store.get("ea_fold");
-    if (saved === "1" || (saved === null && store.get("ea_visited"))) fold(true);
+  // Phones and tablets: the filters open as a panel from the bottom of the screen ("sheet").
+  // Choices apply at once (the list behind updates); "◯件を見る" closes the panel and shows the top of the list.
+  const narrowMq = window.matchMedia("(max-width: 960px)");
+  const qbBody = document.getElementById("qbBody");
+  const backdrop = document.getElementById("sheetBackdrop");
+  const sheetApply = document.getElementById("sheetApply");
+  let sheetOpener = null;
+  function openSheet(opener) {
+    sheetOpener = opener || null;
+    qb.classList.add("sheet-open"); backdrop.hidden = false;
+    qbBody.setAttribute("role", "dialog"); qbBody.setAttribute("aria-modal", "true");
+    document.documentElement.classList.add("sheet-lock");
+    qbToggle.setAttribute("aria-expanded", "true");
+    qbBody.scrollTop = 0;
+    document.getElementById("sheetClose").focus();
   }
-  store.set("ea_visited", "1");
-  qbToggle.addEventListener("click", () => {
-    const f = !qb.classList.contains("is-folded");
-    fold(f); store.set("ea_fold", f ? "1" : "0");
-  });
+  function closeSheet(toList) {
+    if (!qb.classList.contains("sheet-open")) return;
+    qb.classList.remove("sheet-open"); backdrop.hidden = true;
+    qbBody.removeAttribute("role"); qbBody.removeAttribute("aria-modal");
+    document.documentElement.classList.remove("sheet-lock");
+    qbToggle.setAttribute("aria-expanded", "false");
+    if (toList) {
+      const top = qb.getBoundingClientRect().top + window.scrollY - 8;
+      window.scrollTo({ top, behavior: "auto" });
+    }
+    (sheetOpener || qbToggle).focus({ preventScroll: true });
+  }
+  qbToggle.addEventListener("click", () => openSheet(qbToggle));
+  document.getElementById("sheetClose").addEventListener("click", () => closeSheet(false));
+  backdrop.addEventListener("click", () => closeSheet(false));
+  sheetApply.addEventListener("click", () => closeSheet(true));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(false); });
+  narrowMq.addEventListener("change", (e) => { if (!e.matches) closeSheet(false); });
 
   const fabN = document.getElementById("fabN");
   const resetBtn = document.getElementById("reset");
@@ -357,13 +379,13 @@
     state.q = ""; document.getElementById("q").value = "";
     state.limit = PAGE; render();
   });
+  document.getElementById("sheetReset").addEventListener("click", () => resetBtn.click());
 
-  // floating button: back to the conditions from anywhere in the list
-  document.getElementById("toFilters").addEventListener("click", () => {
-    fold(false);
-    const narrow = window.matchMedia("(max-width: 960px)").matches;
+  // floating button: phones open the filter panel; wide screens scroll back to the filters
+  document.getElementById("toFilters").addEventListener("click", (ev) => {
+    if (narrowMq.matches) { openSheet(ev.currentTarget); return; }
     const target = document.getElementById("quickbar");
-    const top = target.getBoundingClientRect().top + window.scrollY - (narrow ? 8 : 24);
+    const top = target.getBoundingClientRect().top + window.scrollY - 24;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
   });
