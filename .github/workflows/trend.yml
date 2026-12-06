@@ -1,0 +1,72 @@
+name: trend
+
+# 話題のイベント集め（試作。サイトにはまだ出さない）
+# - 12時間ごと：ニュースの RSS から見出しをためるだけ（AI は使わない）
+# - 週1回（月曜 07:00 JST）：ためた見出しを Gemini で分類してレポートを作る（Gemini を数回呼ぶ・無料枠）
+# 見出しはプレスリリースの要約を含むので、公開リポジトリには入れず Actions のキャッシュに置く。
+# 12時間ごとに使われるのでキャッシュは消えないが、万一消えたら、ためた分は最初からになる。
+
+on:
+  schedule:
+    - cron: "15 */12 * * *"   # 09:15 / 21:15 JST
+    - cron: "0 22 * * 0"      # Monday 07:00 JST
+  workflow_dispatch:
+    inputs:
+      report:
+        description: "レポートも作る（Gemini を使う）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trend
+  cancel-in-progress: false
+
+jobs:
+  trend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Restore saved headlines
+        uses: actions/cache/restore@v4
+        with:
+          path: data/trend
+          key: trend-${{ github.run_id }}
+          restore-keys: trend-
+
+      - name: Collect headlines (no AI)
+        run: python scripts/trend_report.py --collect
+
+      - name: Weekly report (Gemini)
+        if: github.event.schedule == '0 22 * * 0' || inputs.report
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python scripts/trend_report.py
+          cat "data/trend/$(TZ=Asia/Tokyo date +%Y-%m-%d).md" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save headlines
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/trend
+          key: trend-${{ github.run_id }}
+
+      - name: Keep the report
+        if: github.event.schedule == '0 22 * * 0' || inputs.report
+        uses: actions/upload-artifact@v4
+        with:
+          name: trend-report
+          path: data/trend/*.md
+          retention-days: 90

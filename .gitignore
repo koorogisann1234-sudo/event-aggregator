@@ -18,3 +18,4 @@ data/*.db
 data/queue/
 data/compare/
 data/last_run.json
+data/trend/

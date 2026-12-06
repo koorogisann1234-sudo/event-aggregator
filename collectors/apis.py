@@ -50,6 +50,10 @@ def doorkeeper(source: dict) -> Iterable[Candidate]:
                         "lng": ev.get("long"),
                         "prefecture": pref,
                         "description": _plain(ev.get("description", "")),
+                        # how full it is (popularity score in scripts/trend_report.py)
+                        "participants": ev.get("participants"),
+                        "ticket_limit": ev.get("ticket_limit"),
+                        "waitlisted": ev.get("waitlisted"),
                     },
                 )
 

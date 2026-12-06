@@ -1,0 +1,27 @@
+# 話題のイベント集め（scripts/trend_report.py）の設定。無料の範囲で動かす（2026-12-04）。
+#
+# 1. ニュースサイトの RSS から見出しを集めてためる（robots.txt で取得が許されているものだけ）
+# 2. 直近 window_days 日分の見出しを Gemini（検索なし・無料枠）に渡し、どのイベントの話かを抜き出させる
+# 3. 同じイベントについての記事が、何本・何社から出ているかを数えて「話題度」にする
+#
+# Google ニュース・Bing・Yahoo!ニュースの RSS は robots.txt で自動取得が許されていない。
+# Gemini の「Google 検索をさせる機能」は無料枠の上限が 0 回だった（支払い設定をすれば使える）。
+
+# 無料枠（2026-12-04 に AI Studio で確認）：Gemini 3.5 Flash Lite … 1分 15 回・1日 500 回（検索なし）
+model: gemini-3.5-flash-lite
+seconds_between_calls: 6
+batch_size: 150     # 1回の呼び出しで渡す見出しの数
+window_days: 30     # 何日分の見出しを数えるか
+
+# interval_hours：前回の取得からこの時間がたっていない RSS は読みに行かない（GitHub Actions は12時間ごとに動く）。
+# 2026-12-04 に測った「1回で何時間分さかのぼれるか」：PR TIMES 約124時間 / @Press 約28時間 / TOKYO HEADLINE 約21時間
+feeds:
+  - {name: PR TIMES, url: "https://prtimes.jp/index.rdf", interval_hours: 24}
+  - {name: "@Press", url: "https://www.atpress.ne.jp/rss/index.rdf", interval_hours: 12}
+  - {name: TOKYO HEADLINE, url: "https://www.tokyoheadline.com/feed/", interval_hours: 12}
+
+# AI に渡す前の絞り込み：見出しか要約にどれかが含まれるものだけ（会社の決算などを除いてトークンを節約）
+must_words: [イベント, 開催, フェス, 祭, 展, ポップアップ, 期間限定, 体験, マーケット, イルミ, ライトアップ, 花火,
+             ライブ, コンサート, 公演, 上映, 試合, 大会, ツアー, 初出店, オープン, コラボ, フェア]
+area_words: [東京, 都内, 渋谷, 新宿, 銀座, 六本木, 池袋, 上野, 浅草, 表参道, 原宿, 丸の内, 日本橋, 有楽町, お台場, 豊洲,
+             横浜, 川崎, みなとみらい, 鎌倉, 千葉, 幕張, 舞浜, 船橋, 柏, 埼玉, さいたま, 大宮, 川越, 所沢, 立川, 町田, 吉祥寺]
