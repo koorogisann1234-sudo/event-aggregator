@@ -14,6 +14,40 @@
 # 写真が複数あるときは、イベントごとに入れ替える（同じイベントはいつも同じ写真）。
 # どれにも当てはまらないときは default。
 
+# 施設の実物写真（Wikimedia Commons）。タイトルに words が入っていれば、下の rules より先にこれを使う。
+# - 写真は冬の催しの様子なので、words は「会場名＋クリスマス／イルミ」で書く（同じ会場のマラソンなどに付かないように）
+# - どれも過去の年の様子。カードの写真の隅に撮影者とライセンスを出し、フッターにも一覧を出す（CC BY / CC BY-SA の条件）
+# - 480×320 にトリミング・縮小して sitegen/static/photos/place-*.webp に置いている。BY-SA の写真は手を加えたものも BY-SA
+# - 決まりは rules と同じ（人物は日本人のみ・主催者や掲載サイトの画像は使わない）。足すときは Commons のライセンス欄を確かめる
+places:
+  - {photo: place-marunouchi.jpg, words: "丸の内イルミネーション|MARUNOUCHI BRIGHT", place: 丸の内仲通り, year: 2022,
+     author: Dick Thomas Johnson, license: CC BY 2.0, license_url: "https://creativecommons.org/licenses/by/2.0/",
+     source: "https://commons.wikimedia.org/wiki/File:Marunouchi_Illumination_2022_(52646011207).jpg"}
+  - {photo: place-keyakizaka.jpg, words: "六本木ヒルズ.*クリスマス|けやき坂.*イルミ", place: 六本木けやき坂, year: 2024,
+     author: Kakidai, license: CC BY-SA 4.0, license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+     source: "https://commons.wikimedia.org/wiki/File:Roppongi_Hills_Keyakizaka_Illumination_2024_(1).jpg"}
+  - {photo: place-midtown.jpg, words: "^MIDTOWN CHRISTMAS|東京ミッドタウン(?!日比谷|八重洲).*(クリスマス|イルミ)", place: 東京ミッドタウン（六本木）, year: 2014,
+     author: Kakidai, license: CC BY-SA 4.0, license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+     source: "https://commons.wikimedia.org/wiki/File:Starlight_Garden_(Tokyo_Midtown)_Christmas_Illumination_2014.JPG"}
+  - {photo: place-ebisu.jpg, words: "Baccarat|恵比寿ガーデンプレイス.*(クリスマス|イルミ)", place: 恵比寿ガーデンプレイス, year: 2014,
+     author: Kakidai, license: CC BY-SA 4.0, license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+     source: "https://commons.wikimedia.org/wiki/File:Baccarat_Chandelier_in_Tokyo.JPG"}
+  - {photo: place-aonodokutsu.jpg, words: "青の洞窟", place: 渋谷・青の洞窟, year: 2016,
+     author: pcs34560, license: パブリックドメイン, license_url: "",
+     source: "https://commons.wikimedia.org/wiki/File:%E6%B8%8B%E8%B0%B7%E3%81%AE%E3%80%8C%E9%9D%92%E3%81%AE%E6%B4%9E%E7%AA%9F%E3%80%8D_%E3%82%A2%E3%82%A4%E3%82%A2%E3%82%B7%E3%82%A2%E3%82%BF%E3%83%BC%E3%83%88%E3%83%BC%E3%82%AD%E3%83%A7%E3%83%BC%E8%84%87%E3%81%8B%E3%82%89%E6%92%AE%E5%BD%B1_Pcs34560_IMG4803.jpg"}
+  - {photo: place-tokyodome.jpg, words: "東京ドームシティ.*イルミ", place: 東京ドームシティ, year: 2014,
+     author: 掬茶, license: CC BY-SA 4.0, license_url: "https://creativecommons.org/licenses/by-sa/4.0/",
+     source: "https://commons.wikimedia.org/wiki/File:Tokyo_Dome_City_at_night_20141213,_002.jpg"}
+  - {photo: place-akarenga.jpg, words: "赤レンガ.*クリスマス|クリスマス.*赤レンガ", place: 横浜赤レンガ倉庫, year: 2022,
+     author: Dick Thomas Johnson, license: CC BY 2.0, license_url: "https://creativecommons.org/licenses/by/2.0/",
+     source: "https://commons.wikimedia.org/wiki/File:Christmas_Market_in_Yokohama_Red_Brick_Warehouse_2022_(52646029847).jpg"}
+  - {photo: place-skytree.jpg, words: "スカイツリー.*クリスマス|クリスマス.*スカイツリー", place: 東京スカイツリー, year: 2014,
+     author: Yoshikazu TAKADA, license: CC BY 2.0, license_url: "https://creativecommons.org/licenses/by/2.0/",
+     source: "https://commons.wikimedia.org/wiki/File:Tokyo_%22Champagne%22_Tree_(15459034743).jpg"}
+  - {photo: place-doitsumura.jpg, words: "東京ドイツ村.*イルミ", place: 東京ドイツ村, year: 2011,
+     author: Zengame, license: CC BY 2.0, license_url: "https://creativecommons.org/licenses/by/2.0/",
+     source: "https://commons.wikimedia.org/wiki/File:Country_Farm_Tokyo_German_Village_(6561601793).jpg"}
+
 rules:
   - photos: [esports.jpg]
     words: "eスポーツ|esports|e-sports|(?<!ボード)ゲーム大会|ゲーミング"

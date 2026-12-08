@@ -265,7 +265,7 @@ def _weekend_picks(events: list[dict], today: date, limit: int = 5) -> dict:
             per_genre[e["category"]] = per_genre.get(e["category"], 0) + 1
             e["_pick_day"] = _fmt(hit)
     return {"sat": _fmt(sat), "sun": _fmt(sun),
-            "items": [{"title": e["title"], "url": e["url"], "category": e["category"], "photo": e.get("photo", ""),
+            "items": [{"title": e["title"], "url": e["url"], "category": e["category"], "photo": e.get("photo", ""), "photo_credit": e.get("photo_credit"),
                        "genre": e["subcategory_label"] or e["category_label"], "day": e.pop("_pick_day")} for e in picks]}
 
 
@@ -279,7 +279,13 @@ def _assign_photos(events: list[dict]) -> None:
     rules = [(set(r.get("categories") or []), re.compile(r["words"], re.I) if r.get("words") else None, r["photos"])
              for r in conf.get("rules", [])]
     default = conf.get("default") or []
+    # real photos of famous venues (Wikimedia Commons), matched on the title; they carry a credit shown on the card
+    places = [(re.compile(p["words"], re.I), p) for p in conf.get("places", [])]
     for e in events:
+        place = next((p for words, p in places if words.search(e["title"])), None)
+        if place:
+            e["photo"], e["photo_credit"] = place["photo"], place
+            continue
         text = " ".join([e["title"], e["subcategory_label"], e["category_label"], e["summary"], e["venue"]])
         photos = default
         for cats, words, ph in rules:
@@ -620,6 +626,10 @@ def build() -> Path:
         other = sum(e["category"] == "other" for e in sub)
         if other:
             categories.append({"id": "other", "label": "その他", "count": other})
+        season = _season_strip(page, pages, events, today)
+        # credits for the venue photos (Commons) that appear on this page, listed in the footer
+        shown = sub + (season["items"] if season else [])
+        credits = list({c["photo"]: c for c in (e.get("photo_credit") for e in shown) if c}.values())
         html = tpl.render(
             **common,
             page=page,
@@ -632,7 +642,8 @@ def build() -> Path:
             picks=_weekend_picks(sub, today),
             experiences=_experiences_for(page, experiences),
             subs=_sub_buttons(sub, _experiences_for(page, experiences), genres),
-            season=_season_strip(page, pages, events, today),
+            season=season,
+            photo_credits=credits,
         )
         out = DIST / page["path"] / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)

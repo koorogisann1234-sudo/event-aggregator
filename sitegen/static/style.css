@@ -424,3 +424,14 @@ a.brand { color: inherit; text-decoration: none; }
 .page-facts .n { padding: 1px 8px; border-radius: 9999px; background: #eaf0ff; color: #1b3f9e; font-family: var(--num); font-weight: 700; font-size: .9rem; }
 .page-facts .n::after { content: "件"; margin-left: 1px; font-family: "BIZ UDPGothic", sans-serif; font-weight: 400; font-size: .7rem; }
 .past-next { margin-top: 20px; }
+
+/* Credit for the real venue photos (Wikimedia Commons): a small label in the photo's corner, full list in the footer */
+.thumb { position: relative; }
+.strip-card a { position: relative; }
+.ph-credit { position: absolute; right: 0; bottom: 0; max-width: 100%; padding: 1px 5px; font-size: .62rem; line-height: 1.5; color: #fff; background: rgba(0, 0, 0, .55); border-top-left-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-decoration: none; }
+a.ph-credit:hover { text-decoration: underline; }
+.strip-card .ph-credit { top: 0; bottom: auto; border-radius: 0 0 0 4px; }
+.ph-credits summary { cursor: pointer; }
+.ph-credits ul { margin: 6px 0 0; padding-left: 1.2em; }
+.ph-credits a { color: inherit; }
+@media (max-width: 600px) { .thumb .ph-credit { font-size: .55rem; padding: 0 3px; } .thumb .ph-y { display: none; } }

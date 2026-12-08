@@ -78,7 +78,7 @@
       <ol class="strip">
         {% for p in picks["items"] %}
         <li class="strip-card cat-{{ p.category }}"><a href="{{ p.url }}" target="_blank" rel="noopener">
-          {% if p.photo %}{# WebP; the first picture is the largest thing on a phone screen, so it loads first. #}<img src="{{ base }}static/photos/{{ p.photo|replace('.jpg', '.webp') }}" alt="" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} width="480" height="320">{% endif %}
+          {% if p.photo %}{# WebP; the first picture is the largest thing on a phone screen, so it loads first. #}<img src="{{ base }}static/photos/{{ p.photo|replace('.jpg', '.webp') }}" alt="" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} width="480" height="320">{% if p.photo_credit %}<span class="ph-credit">{{ p.photo_credit.author }} / {{ p.photo_credit.license }}</span>{% endif %}{% endif %}
           <span class="strip-body">
             <span class="pick-meta"><span class="pick-dot" aria-hidden="true"></span>{{ p.genre }}<span class="pick-day">{{ p.day }}</span></span>
             <span class="pick-title">{{ p.title }}</span>
@@ -96,7 +96,7 @@
       <ol class="strip">
         {% for p in season["items"] %}
         <li class="strip-card cat-{{ p.category }}"><a href="{{ p.url }}" target="_blank" rel="noopener">
-          {% if p.photo %}<img src="{{ base }}static/photos/{{ p.photo|replace('.jpg', '.webp') }}" alt="" loading="lazy" width="480" height="320">{% endif %}
+          {% if p.photo %}<img src="{{ base }}static/photos/{{ p.photo|replace('.jpg', '.webp') }}" alt="" loading="lazy" width="480" height="320">{% if p.photo_credit %}<span class="ph-credit">{{ p.photo_credit.author }} / {{ p.photo_credit.license }}</span>{% endif %}{% endif %}
           <span class="strip-body">
             <span class="pick-meta"><span class="pick-dot" aria-hidden="true"></span>{{ p.theme }}<span class="pick-day">{{ p.date_label }}</span></span>
             <span class="pick-title">{{ p.title }}</span>
@@ -252,7 +252,7 @@
           </div>
           <span class="stop" aria-hidden="true"></span>
           <div class="body">
-            {% if e.photo %}<span class="thumb" aria-hidden="true">{% set ph = e.photo|replace('.jpg', '') %}<img src="{{ base }}static/photos/{{ ph }}-s.webp" srcset="{{ base }}static/photos/{{ ph }}-s.webp 240w, {{ base }}static/photos/{{ ph }}.webp 480w" sizes="(max-width: 600px) 112px, 200px" alt="" loading="lazy" width="480" height="320"></span>{% endif %}
+            {% if e.photo %}{% set pc = e.photo_credit %}<span class="thumb"{% if not pc %} aria-hidden="true"{% endif %}>{% set ph = e.photo|replace('.jpg', '') %}<img src="{{ base }}static/photos/{{ ph }}-s.webp" srcset="{{ base }}static/photos/{{ ph }}-s.webp 240w, {{ base }}static/photos/{{ ph }}.webp 480w" sizes="(max-width: 600px) 112px, 200px" alt="{% if pc %}{{ pc.place }}（{{ pc.year }}年の様子）{% endif %}" loading="lazy" width="480" height="320">{% if pc %}<a class="ph-credit" href="{{ pc.source }}" target="_blank" rel="noopener" title="{{ pc.place }}（{{ pc.year }}年）写真：{{ pc.author }} / {{ pc.license }}／Wikimedia Commons"><span class="ph-y">{{ pc.author }} / </span>{{ pc.license }}</a>{% endif %}</span>{% endif %}
             {# Genre first and strong; the area as a small chip beside it. The venue itself is on the linked page. #}
             <p class="meta"><span class="genre">{{ ic(cat_icons[e.category]) }}{{ e.subcategory_label or e.category_label }}</span>{% if e.area_label %}<span class="area">{{ e.area_label }}</span>{% endif %}</p>
             <h3 class="title"><a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a></h3>
@@ -313,7 +313,10 @@
 <footer class="site-footer">
   <div class="wrap">
     <p>掲載情報は各情報源（{{ sources|join('、') }}）から自動で集めたものです。日時・料金・開催の有無は変わることがあるので、お出かけ前に必ず公式ページで確認してください。</p>
-    <p>写真は Unsplash のフリー素材を使ったイメージで、実際のイベントの様子ではありません。</p>
+    <p>写真は Unsplash のフリー素材を使ったイメージで、実際のイベントの様子ではありません。{% if photo_credits %}一部の施設は Wikimedia Commons の写真（過去の年の様子。トリミング・縮小しています）を使っています。{% endif %}</p>
+    {% if photo_credits %}<details class="ph-credits"><summary>施設写真のクレジット（{{ photo_credits|length }}件）</summary><ul>
+      {% for c in photo_credits %}<li>{{ c.place }}（{{ c.year }}年）：写真 <a href="{{ c.source }}" target="_blank" rel="noopener">{{ c.author }}</a> / {% if c.license_url %}<a href="{{ c.license_url }}" target="_blank" rel="noopener">{{ c.license }}</a>{% else %}{{ c.license }}{% endif %}</li>{% endfor %}
+    </ul></details>{% endif %}
     <p>「公式未確認」は、主催者の公式ページをまだ確認できていない情報です。</p>
     {% if ga4 %}<p>このサイトは、よく見られているイベントを知るために Google アナリティクスを使っています。集めるのは匿名の利用状況（見たページ、押したリンクなど）で、個人を特定する情報は集めていません。</p>{% endif %}
   </div>
