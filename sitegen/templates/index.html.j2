@@ -89,6 +89,26 @@
     </section>
     {% endif %}
 
+    {# This season's themes (config/seasons.yaml): lights and Christmas markets in winter, cherry blossoms in spring ... #}
+    {% if season %}
+    <section class="exp-strip season-strip" aria-label="{{ season.label }}の特集">
+      <h2 class="strip-h">{{ season.label }}の特集<span class="side-sub">{{ season.names }}</span></h2>
+      <ol class="strip">
+        {% for p in season["items"] %}
+        <li class="strip-card cat-{{ p.category }}"><a href="{{ p.url }}" target="_blank" rel="noopener">
+          {% if p.photo %}<img src="{{ base }}static/photos/{{ p.photo|replace('.jpg', '.webp') }}" alt="" loading="lazy" width="480" height="320">{% endif %}
+          <span class="strip-body">
+            <span class="pick-meta"><span class="pick-dot" aria-hidden="true"></span>{{ p.theme }}<span class="pick-day">{{ p.date_label }}</span></span>
+            <span class="pick-title">{{ p.title }}</span>
+            {% if p.area_label %}<span class="exp-place">{{ p.area_label }}{% if p.venue %}・{{ p.venue|truncate(18, True, '…') }}{% endif %}</span>{% endif %}
+          </span>
+        </a></li>
+        {% endfor %}
+      </ol>
+      {% if season.path %}<p class="season-more"><a href="{{ base }}{{ season.path }}">{{ season.label }}の特集をすべて見る（{{ season.count }}件）</a></p>{% endif %}
+    </section>
+    {% endif %}
+
     {# Any-time experiences (config/experiences.yaml): bookable all year, so they sit on their own shelf, not in the dated list. #}
     {% if experiences %}
     <section class="exp-strip" aria-label="いつでも行ける体験">
@@ -279,7 +299,7 @@
 <nav class="browse" aria-label="ジャンル・エリア・月から探す">
   <div class="wrap narrow">
     <h2 class="browse-h">ジャンル・エリア・月から探す</h2>
-    {% for title, key in [("ジャンル", "genre"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
+    {% for title, key in [("季節の特集", "season"), ("ジャンル", "genre"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
     {% if browse[key] %}
     <h3 class="browse-sub">{{ title }}</h3>
     <ul class="browse-list">

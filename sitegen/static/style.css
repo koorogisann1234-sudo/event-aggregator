@@ -256,6 +256,11 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .strip-card img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; }
 .strip-body { display: block; padding: 8px 12px 12px; }
 @media (min-width: 1200px) { .picks-strip { display: none; } }
+/* this season's strip: a link to the season page under it */
+.season-more { margin: 2px 16px 0; font-size: .85rem; font-weight: 700; }
+.season-more a { color: var(--accent); text-underline-offset: 4px; }
+@media (min-width: 961px) { .season-more { margin-left: 0; } }
+
 /* kinds inside a genre: a quieter row under the genre buttons */
 .sub-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding: 10px 12px;
   border-radius: 10px; background: color-mix(in srgb, var(--c, var(--other)) 8%, var(--panel)); border: 1px solid color-mix(in srgb, var(--c, var(--other)) 25%, var(--panel)); }

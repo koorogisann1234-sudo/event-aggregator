@@ -307,6 +307,50 @@ def _experiences_for(page: dict, all_exp: list[dict]) -> list[dict]:
     return []
 
 
+def _season_now(today: date) -> list[dict]:
+    """Seasons in config/seasons.yaml whose months include this month (two can overlap, e.g. autumn leaves and winter lights)."""
+    try:
+        seasons = (load_yaml("seasons.yaml") or {}).get("seasons") or []
+    except FileNotFoundError:
+        return []
+    return [s for s in seasons if today.month in s.get("months", [])]
+
+
+def _season_events(season: dict, events: list[dict]) -> list[dict]:
+    """Events matching any theme of the season (title or kind), each tagged with the first theme it matches."""
+    out = []
+    themes = [(t["name"], re.compile(t["words"])) for t in season["themes"]]
+    for e in events:
+        text = f"{e['title']} {e['subcategory_label']}"
+        name = next((n for n, rx in themes if rx.search(text)), None)
+        if name:
+            out.append({**e, "theme": name})
+    return out
+
+
+def _season_year(season: dict, today: date) -> str:
+    """'2026' for a season inside one year, '2026-2027' for winter (Nov-Feb) seen from Nov/Dec, '2025-2026' from Jan/Feb."""
+    months = season.get("months", [])
+    if months and months[0] > months[-1]:  # wraps over the new year
+        y = today.year if today.month >= months[0] else today.year - 1
+        return f"{y}-{y + 1}"
+    return str(today.year)
+
+
+def _season_strip(page: dict, pages: list[dict], events: list[dict], today: date) -> dict | None:
+    """Top page: this season's themed events as a sideways strip, with a link to the season page when there is one."""
+    if page["kind"] != "top":
+        return None
+    for s in _season_now(today):
+        sub = _season_events(s, events)
+        if not sub:
+            continue
+        target = next((p["path"] for p in pages if p.get("season") == s["id"]), "")
+        names = [t["name"] for t in s["themes"] if any(e["theme"] == t["name"] for e in sub)]
+        return {"label": s["label"], "names": "・".join(names), "items": sub[:12], "count": len(sub), "path": target}
+    return None
+
+
 def _sub_buttons(events: list[dict], exps: list[dict], genres: dict) -> dict:
     """Per genre, the kinds (subcategories) that have something on this page: shown under the genre button when it is on."""
     out = {}
@@ -379,6 +423,18 @@ def _pages(events: list[dict], genres: dict, today: date, extra_counts: dict | N
                               + (f"予約していつでも行ける体験も{(extra_counts or {})[cid]}件あります。" if (extra_counts or {}).get(cid) else ""),
                       "description": f"首都圏（東京・神奈川・埼玉・千葉）の{label}イベント{len(sub)}件を日付順に掲載。" + (f"{'、'.join(kinds)}など。" if kinds else "") + "週末や仕事帰りの予定さがしに。",
                       "crumbs": [home, (label, f"genre/{cid}/")]})
+    for s in _season_now(today):
+        sub = _season_events(s, events)
+        if len(sub) < COMBO_MIN:
+            continue
+        names = [t["name"] for t in s["themes"] if any(e["theme"] == t["name"] for e in sub)]
+        year = _season_year(s, today)
+        pages.append({"path": f"season/{s['id']}/", "events": sub, "kind": "season", "season": s["id"],
+                      "title": f"{'・'.join(names)} {year}｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ",
+                      "h1": f"{s['label']}のおでかけ特集 {year}",
+                      "lead": f"首都圏の{'・'.join(names)}を{len(sub)}件、日付順にまとめています。期間や点灯時間は各公式ページで確認してください。",
+                      "description": f"東京・神奈川・埼玉・千葉の{'・'.join(names)} {year}。{len(sub)}件を開催期間つきで掲載。",
+                      "crumbs": [home, (f"{s['label']}の特集", f"season/{s['id']}/")]})
     for aid, slug in AREA_SLUGS.items():
         alabel = AREA_LABELS[aid]
         sub = [e for e in events if e["area"] == aid]
@@ -445,12 +501,12 @@ def _page_text(page: dict, today: date) -> None:
     if page["kind"] == "area":
         spread = Counter(e["category_label"] for e in sub).most_common(3)
         spread_txt = "ジャンル別では" + "、".join(f"{k}が{v}件" for k, v in spread)
-    elif page["kind"] in ("genre", "month"):
+    elif page["kind"] in ("genre", "month", "season"):
         spread = Counter(e["area_label"] for e in sub if e["area_label"]).most_common(3)
         spread_txt = "エリア別では" + "、".join(f"{k}が{v}件" for k, v in spread)
     else:
         spread_txt = ""
-    place = {"genre": "首都圏", "month": "首都圏"}.get(page["kind"], AREA_LABELS.get(page.get("area", ""), "首都圏"))
+    place = {"genre": "首都圏", "month": "首都圏", "season": "首都圏"}.get(page["kind"], AREA_LABELS.get(page.get("area", ""), "首都圏"))
     parts = []
     if kinds:
         parts.append("多いのは" + "、".join(f"{k}（{v}件）" for k, v in kinds) + "です。")
@@ -499,6 +555,7 @@ def _browse_links(pages: list[dict]) -> dict:
         "area": [(p["h1"], p["path"], len(p["events"])) for p in pages if p["kind"] == "area"],
         "combo": [(p["h1"], p["path"], len(p["events"])) for p in pages if p["kind"] == "combo"],
         "month": [(p["h1"].replace("の首都圏イベント", ""), p["path"], len(p["events"])) for p in pages if p["kind"] == "month"],
+        "season": [(p["h1"], p["path"], len(p["events"])) for p in pages if p["kind"] == "season"],
     }
 
 
@@ -575,6 +632,7 @@ def build() -> Path:
             picks=_weekend_picks(sub, today),
             experiences=_experiences_for(page, experiences),
             subs=_sub_buttons(sub, _experiences_for(page, experiences), genres),
+            season=_season_strip(page, pages, events, today),
         )
         out = DIST / page["path"] / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)
