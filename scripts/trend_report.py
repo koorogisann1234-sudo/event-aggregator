@@ -136,8 +136,8 @@ def extract(heads: list[dict], conf: dict) -> list[dict]:
             events = parse_json(res["text"])
         except (GeminiError, json.JSONDecodeError) as e:
             print(f"  ! {b}〜: {e}", file=sys.stderr)
-            if "HTTP 4" in str(e) and "429" not in str(e):
-                raise
+            if "GEMINI_API_KEY" in str(e) or ("HTTP 4" in str(e) and "429" not in str(e)):
+                raise  # no key / bad request: stop instead of writing an empty report
             continue
         print(f"  見出し {b + 1}〜{b + len(batch)}: イベント {len(events)}件", flush=True)
         for ev in events if isinstance(events, list) else []:

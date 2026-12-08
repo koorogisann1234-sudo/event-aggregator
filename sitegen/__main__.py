@@ -113,17 +113,38 @@ def load_events(today: date) -> list[dict]:
     return _group_series(events)
 
 
-def _group_series(events: list[dict]) -> list[dict]:
-    """Same title on several dates (weekly meetups, a race series) -> one card listing the dates.
+_SERIES_NOISE = [
+    r"【[^】]*】", r"\[[^\]]*\]", r"[（(][^）)]*[）)]",      # bracketed labels: 【日本酒会】, (12/20), （第3回）
+    r"第\s*\d+\s*回", r"#\s*\d+", r"\bvol\.?\s*\d+",       # run numbers
+    r"\d{4}\s*年(度)?", r"\d{1,2}\s*月\s*\d{1,2}\s*日", r"\d{1,2}/\d{1,2}", r"\d{1,2}\s*月",  # dates
+    r"spring|summer|autumn|winter|春|夏|秋|冬", r"\d+",       # seasons, any other number
+]
 
-    Keyed on the title alone (normalised): the same ride listed with slightly different venue wording
-    used to show up as three cards.
+
+def _series_key(title: str) -> str:
+    """Title with run numbers, dates and labels removed: '第59回 豊洲マンスリーマラソン' and '第60回 …' share a key.
+
+    Falls back to the whole title when too little is left, so short names are not merged by accident.
     """
     import unicodedata
+    t = unicodedata.normalize("NFKC", title).lower()
+    full = re.sub(r"\s+", "", t)
+    for pat in _SERIES_NOISE:
+        t = re.sub(pat, "", t)
+    t = re.sub(r"[\s・|｜/:：、,.!！?？~〜\-–—]+", "", t)
+    return t if len(t) >= 6 else full
+
+
+def _group_series(events: list[dict]) -> list[dict]:
+    """A series (same event on several dates, or the same organiser's party with a different menu) -> one card.
+
+    Keyed on the title with run numbers, dates and bracketed labels removed (see _series_key), so a monthly race
+    or "【日本酒会】/【ワイン会】…食べ飲み放題" shows as one card with "ほか◯日程" instead of filling the list.
+    """
     groups: dict[str, dict] = {}
     out = []
     for e in events:  # already sorted: the first one is the next date
-        k = re.sub(r"\s+", "", unicodedata.normalize("NFKC", e["title"])).lower()
+        k = _series_key(e["title"])
         if k in groups:
             g = groups[k]
             g["ranges"].append(f"{e['start']}~{e['end']}")
@@ -265,6 +286,23 @@ def _assign_photos(events: list[dict]) -> None:
                 break
         # the same event always gets the same photo; different events rotate through the set
         e["photo"] = photos[zlib.crc32(e["title"].encode()) % len(photos)] if photos else ""
+
+
+def _load_experiences() -> list[dict]:
+    """Bookable-any-time experiences (config/experiences.yaml), shown as their own shelf apart from the dated list."""
+    try:
+        return (load_yaml("experiences.yaml") or {}).get("experiences") or []
+    except FileNotFoundError:
+        return []
+
+
+def _experiences_for(page: dict, all_exp: list[dict]) -> list[dict]:
+    """Top page: all of them. A genre page: the ones in that genre. Other pages: none (they are about dates or areas)."""
+    if page["kind"] == "top":
+        return all_exp
+    if page["kind"] == "genre":
+        return [x for x in all_exp if x.get("category") == page.get("genre")]
+    return []
 
 
 def _load_ads() -> dict:
@@ -495,6 +533,7 @@ def build() -> Path:
         ga4=site["ga4"],
         browse=browse,
     )
+    experiences = _load_experiences()
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html"]))
     tpl = env.get_template("index.html.j2")
     if DIST.exists():
@@ -516,6 +555,7 @@ def build() -> Path:
             areas=[{"id": k, "label": v, "count": sum(e["area"] == k for e in sub)} for k, v in AREA_LABELS.items()],
             sources=sorted({e["source"] for e in sub}),
             picks=_weekend_picks(sub, today),
+            experiences=_experiences_for(page, experiences),
         )
         out = DIST / page["path"] / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)

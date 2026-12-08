@@ -56,7 +56,18 @@ def _area(raw: dict) -> str | None:
 
 def off_target(title: str) -> str | None:
     """Keyword in the title that puts the event outside the 20s-30s hobby audience, if any."""
-    return next((w for w in RULES["off_target_title_keywords"] if w in (title or "")), None)
+    title = title or ""
+    word = next((w for w in RULES["off_target_title_keywords"] if w in title), None)
+    if word is None:
+        return None
+    hard = next((w for w in RULES.get("hard_off_target_title_keywords", []) if w in title), None)
+    if hard:
+        return hard
+    # AI / robots stay even in a course or seminar ("AI" as a word, not inside an English word like "Taiwan")
+    for k in RULES.get("keep_title_keywords", []):
+        if (re.search(r"(?<![A-Za-z])AI(?![a-z])", title) if k == "AI" else k in title):
+            return None
+    return word
 
 
 def _subcategory(text: str) -> str | None:

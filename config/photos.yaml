@@ -54,4 +54,8 @@ rules:
   - photos: [workshop.jpg]
     words: "ワークショップ|体験|教室|講座|手作り"
 
+# 「いつでも行ける体験」（config/experiences.yaml）で使う写真。Unsplash、どれも人は写っていない。
+#   brewery = d8036feedc2f（ビールの仕込み釜） / brewery-tanks = 1ffeea47739b（発酵タンク） / beer-taps = b0b1f26b43d4（ビールサーバー）
+#   beer-flight = 97d0b08bbeb2（飲み比べセット） / beer-glass = 5c96aabe3757（ビールグラス） / sake = 5dae231b01b5（酒樽） / whisky = 72f70bd4ce88（熟成樽） / winery = 6d2ff665a6a0（ぶどう畑）
+
 default: [city.jpg]

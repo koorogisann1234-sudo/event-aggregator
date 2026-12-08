@@ -1,0 +1,156 @@
+# 「いつでも行ける体験」の棚（sitegen が読む）。日付の一覧とは別に、トップと該当ジャンルのページに横並びで出す。
+#
+# 手で管理する一覧。月1回の人気イベント探しのときに、公式ページで受付状況・料金を見直す。
+# 候補とルールの詳しい説明は docs/experience-candidates.md。
+#
+# 掲載ルール（大人向け）：次のどれか1つ以上に当てはまるもの
+#   1. 20歳以上が対象、またはお酒の試飲が中心   2. 夜の回がある
+#   3. 大人向けのプラン、または日常で使える本格的な作品を作れる   4. 土日祝にも開いている
+# 外すもの：子ども・親子向けが中心のもの、平日だけで 1〜3 に当てはまらないもの
+# 地域：首都圏＋日帰り圏（茨城・栃木・群馬・山梨・静岡の御殿場）。首都圏の外は trip に所要時間の目安を書く。
+#
+# 項目
+#   name     : 名前（公式の表記）
+#   kind     : 種類の表示（ビール工場、酒蔵、蒸溜所、ワイナリー、食の体験、ものづくり）
+#   category : genres.yaml のジャンル id（そのジャンルのページにも出る）
+#   place    : 場所
+#   trip     : 首都圏の外のとき「都心から約◯時間」
+#   price    : 料金の目安（公式で確認した範囲で。わからなければ書かない）
+#   badges   : 表示する印（試飲あり / 20歳以上 / 夜の回あり / 土日OK / 平日のみ / 要予約 / 無料）
+#   url      : 公式ページ（予約サイトや情報サイトではなく、運営元のページ）
+#   photo    : config/photos.yaml と同じ写真ファイル名
+#   checked  : 公式ページで最後に確かめた日
+
+experiences:
+  # ---- 大手ビール工場
+  - name: サントリー〈天然水のビール工場〉東京・武蔵野
+    kind: ビール工場
+    category: unique
+    place: 東京・府中
+    price: 有料ツアー（内容で変わる）
+    badges: [試飲あり, 夜の回あり, 要予約]
+    url: https://www.suntory.co.jp/factory/musashino/
+    photo: brewery.jpg
+    checked: 2026-12-09
+  - name: キリンビール 横浜工場
+    kind: ビール工場
+    category: unique
+    place: 横浜・生麦
+    badges: [試飲あり, 要予約]
+    url: https://www.kirin.co.jp/experience/factory/yokohama/
+    photo: beer-taps.jpg
+    checked: 2026-12-09
+  - name: YEBISU BREWERY TOKYO
+    kind: ビール工場
+    category: unique
+    place: 東京・恵比寿
+    badges: [試飲あり, 要予約]
+    url: https://www.sapporobeer.jp/brewery/y_museum/
+    photo: beer-glass.jpg
+    checked: 2026-12-09
+  - name: アサヒビール 茨城工場
+    kind: ビール工場
+    category: unique
+    place: 茨城・守谷
+    trip: 都心から約1時間
+    price: 20歳以上 1,000円
+    badges: [試飲あり, 20歳以上, 要予約]
+    url: https://www.asahibeer.co.jp/brewery/ibaraki/
+    photo: brewery-tanks.jpg
+    checked: 2026-12-09
+  - name: キリンビール 取手工場
+    kind: ビール工場
+    category: unique
+    place: 茨城・取手
+    trip: 都心から約1時間
+    price: 20歳以上 500円
+    badges: [試飲あり, 20歳以上, 土日OK, 要予約]
+    url: https://www.kirin.co.jp/experience/factory/toride/
+    photo: beer-flight.jpg
+    checked: 2026-12-09
+
+  # ---- クラフトビール
+  - name: 木内酒造（常陸野ネストビール）
+    kind: ビール造り体験
+    category: experience
+    place: 茨城・那珂
+    trip: 都心から約2時間
+    badges: [試飲あり, 要予約]
+    url: https://kodawari.cc/
+    photo: brewery.jpg
+    checked: 2026-12-09
+
+  # ---- 酒蔵・蒸溜所・ワイナリー
+  - name: 小澤酒造（澤乃井）
+    kind: 酒蔵
+    category: unique
+    place: 東京・青梅
+    price: 見学無料
+    badges: [試飲あり, 無料, 要予約]
+    url: https://www.sawanoi-sake.com/
+    photo: sake.jpg
+    checked: 2026-12-09
+  - name: 石川酒造
+    kind: 酒蔵
+    category: unique
+    place: 東京・福生
+    badges: [試飲あり, 要予約]
+    url: https://tamajiman.com/
+    photo: sake.jpg
+    checked: 2026-12-09
+  - name: サントリー 白州蒸溜所
+    kind: 蒸溜所
+    category: unique
+    place: 山梨・北杜
+    trip: 都心から約2時間半
+    price: 有料ツアー
+    badges: [試飲あり, 要予約]
+    url: https://www.suntory.co.jp/factory/hakushu/
+    photo: whisky.jpg
+    checked: 2026-12-09
+  - name: キリン 富士御殿場蒸溜所
+    kind: 蒸溜所
+    category: unique
+    place: 静岡・御殿場
+    trip: 都心から約2時間
+    price: 見学ツアー 大人500円
+    badges: [試飲あり, 要予約]
+    url: https://www.kirin.co.jp/experience/factory/gotemba/
+    photo: whisky.jpg
+    checked: 2026-12-09
+  - name: シャトー・メルシャン 勝沼ワイナリー
+    kind: ワイナリー
+    category: gourmet
+    place: 山梨・甲州市
+    trip: 都心から約1時間半
+    badges: [試飲あり, 土日OK]
+    url: https://www.chateaumercian.com/winery/katsunuma/
+    photo: winery.jpg
+    checked: 2026-12-09
+
+  # ---- 食の体験・ものづくり
+  - name: カップヌードルミュージアム 横浜
+    kind: 食の体験
+    category: experience
+    place: 横浜・みなとみらい
+    badges: [土日OK]
+    url: https://www.cupnoodles-museum.jp/ja/yokohama/
+    photo: food.jpg
+    checked: 2026-12-09
+  - name: 丸亀製麺 手づくり体験教室 東京・立川
+    kind: 食の体験
+    category: experience
+    place: 東京・立川
+    price: 1人 2,200円
+    badges: [土日OK, 要予約]
+    url: https://jp.marugame.com/tedukuri-class/
+    photo: food.jpg
+    checked: 2026-12-09
+  - name: すみだ江戸切子館
+    kind: ものづくり
+    category: experience
+    place: 東京・錦糸町
+    badges: [要予約]
+    url: https://www.edokiriko.net/
+    photo: workshop.jpg
+    checked: 2026-12-09

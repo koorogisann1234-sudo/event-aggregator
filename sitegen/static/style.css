@@ -256,6 +256,18 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .strip-card img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; }
 .strip-body { display: block; padding: 8px 12px 12px; }
 @media (min-width: 1200px) { .picks-strip { display: none; } }
+/* any-time experiences: the same sideways strip, shown on every width (it is not in the right column) */
+.exp-strip { margin: 20px -16px 0; }
+.exp-card { width: 236px; }
+.exp-card .pick-title { -webkit-line-clamp: 2; }
+.exp-place { display: block; margin-top: 6px; font-size: .78rem; color: var(--muted); }
+.exp-trip { display: block; font-weight: 700; color: var(--ink); }
+.exp-price { display: block; margin-top: 2px; font-size: .78rem; font-weight: 700; }
+.exp-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 8px; }
+.exp-badge { font-size: .7rem; font-weight: 700; line-height: 1; padding: 4px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); background: var(--panel); }
+.exp-badge.is-drink { border-color: #f2c19a; color: #a4470c; background: #fff6ee; }
+.exp-note { margin: 0 16px; font-size: .72rem; color: var(--muted); }
+@media (min-width: 961px) { .exp-strip { margin: 28px 0 0; } .exp-strip .strip { padding-left: 0; padding-right: 0; } .exp-strip .strip-h, .exp-note { margin-left: 0; } }
 
 .empty { text-align: center; color: var(--muted); padding: 48px 0; }
 .more-wrap { text-align: center; margin: 32px 0 0; }

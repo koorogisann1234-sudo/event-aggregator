@@ -78,3 +78,38 @@ off_target_title_keywords:
   - 恋活
   - 合コン
   - 出会い
+  # 2026-12-04 追加：子ども向け（見落としていた言葉）
+  - ジュニア
+  - Roblox
+  - ロブロックス
+  - マイクラ
+  - マインクラフト
+  - CoderDojo
+  - 未就学
+  # 練習会（大会ではなく、主催者が繰り返し開く練習の集まり）
+  - 練習会
+  # 専門的な講座・ビジネス・学術（趣味のお出かけではない）。AI・ロボットの話題は keep_title_keywords で残す
+  - セミナ
+  - 講座
+  - 勉強会
+  - レッスン
+  - Linux
+  - セキュリティ
+  - Conference
+  - カンファレンス
+  - サミット
+  - Summit
+  - マネジメント
+  - 塾
+  - WordPress
+  - Python
+  - Ruby
+  - エンジニア
+  - ハッカソン
+  - 収入
+  - 年収
+
+# 上の言葉があっても、タイトルにこれがあれば残す（生成 AI・フィジカル AI・ロボットは面白いので対象に含める）。
+# ただし hard_off_target_title_keywords の言葉があるときは残さない。
+keep_title_keywords: ["AI", "ＡＩ", "生成", "ChatGPT", "Claude", "NotebookLM", "LLM", "ロボ", "フィジカル"]
+hard_off_target_title_keywords: [マネジメント, 収入, 年収, 子ども, 子供, こども, キッズ, 親子, 小学生, 中学生, ジュニア, Roblox, ロブロックス, マイクラ]
