@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import sys
+from collections import Counter
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -88,6 +89,7 @@ def load_events(today: date) -> list[dict]:
                 "price": r["price"] or "",
                 "category": r["category"] or "other",
                 "category_label": cat_label.get(r["category"] or "", "その他"),
+                "subcategory": r["subcategory"] or "",
                 "subcategory_label": sub_label.get(r["subcategory"] or "", ""),
                 "tags": [t for t in tags if t in TAG_LABELS],
                 "tag_labels": [TAG_LABELS[t] for t in tags if t in TAG_LABELS],
@@ -305,6 +307,20 @@ def _experiences_for(page: dict, all_exp: list[dict]) -> list[dict]:
     return []
 
 
+def _sub_buttons(events: list[dict], exps: list[dict], genres: dict) -> dict:
+    """Per genre, the kinds (subcategories) that have something on this page: shown under the genre button when it is on."""
+    out = {}
+    for c in genres["categories"]:
+        rows = []
+        for s in c["subcategories"]:
+            n = sum(e["subcategory"] == s["id"] for e in events) + sum(x.get("subcategory") == s["id"] for x in exps)
+            if n:
+                rows.append({"id": s["id"], "label": s["label"], "count": n})
+        if len(rows) >= 2:  # one kind only: nothing to choose between
+            out[c["id"]] = rows
+    return out
+
+
 def _load_ads() -> dict:
     """Ad codes from config/ads.yaml. An empty slot is not shown at all."""
     try:
@@ -336,7 +352,7 @@ def _overlaps(e: dict, first: date, last: date) -> bool:
                for r in e["ranges"])
 
 
-def _pages(events: list[dict], genres: dict, today: date) -> list[dict]:
+def _pages(events: list[dict], genres: dict, today: date, extra_counts: dict | None = None) -> list[dict]:
     """Every page to build: the top page, then one per genre, area, area x genre, and month.
 
     Each page lists a subset of the events with its own title, heading, description and breadcrumbs,
@@ -352,13 +368,15 @@ def _pages(events: list[dict], genres: dict, today: date) -> list[dict]:
     home = ("トップ", "")
     for cid, label in cat_label.items():
         sub = [e for e in events if e["category"] == cid]
-        if cid == "other" or len(sub) < COMBO_MIN:  # thin pages and "その他" are not worth a search page
+        # any-time experiences count too: the 体験 page lists them above its dated events
+        if cid == "other" or len(sub) + (extra_counts or {}).get(cid, 0) < COMBO_MIN:  # thin pages and "その他" are not worth a search page
             continue
         kinds = [k for k, _ in __import__("collections").Counter(e["subcategory_label"] for e in sub if e["subcategory_label"]).most_common(3)]
         pages.append({"path": f"genre/{cid}/", "events": sub, "kind": "genre", "genre": cid,
                       "title": f"{label}のイベント一覧｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ",
                       "h1": f"首都圏の{label}イベント",
-                      "lead": f"東京・神奈川・埼玉・千葉で開かれる{label}のイベントを{len(sub)}件、日付順にまとめています。" + (f"{'、'.join(kinds)}など。" if kinds else ""),
+                      "lead": f"東京・神奈川・埼玉・千葉で開かれる{label}のイベントを{len(sub)}件、日付順にまとめています。" + (f"{'、'.join(kinds)}など。" if kinds else "")
+                              + (f"予約していつでも行ける体験も{(extra_counts or {})[cid]}件あります。" if (extra_counts or {}).get(cid) else ""),
                       "description": f"首都圏（東京・神奈川・埼玉・千葉）の{label}イベント{len(sub)}件を日付順に掲載。" + (f"{'、'.join(kinds)}など。" if kinds else "") + "週末や仕事帰りの予定さがしに。",
                       "crumbs": [home, (label, f"genre/{cid}/")]})
     for aid, slug in AREA_SLUGS.items():
@@ -516,7 +534,8 @@ def build() -> Path:
     _assign_photos(events)
     genres = load_genres()
     site = _site_conf()
-    pages = _pages(events, genres, today)
+    experiences = _load_experiences()
+    pages = _pages(events, genres, today, Counter(x.get("category") for x in experiences))
     browse = _browse_links(pages)
     past = _past_month_pages(today)
     common = dict(
@@ -533,7 +552,6 @@ def build() -> Path:
         ga4=site["ga4"],
         browse=browse,
     )
-    experiences = _load_experiences()
     env = Environment(loader=FileSystemLoader(HERE / "templates"), autoescape=select_autoescape(["html"]))
     tpl = env.get_template("index.html.j2")
     if DIST.exists():
@@ -556,6 +574,7 @@ def build() -> Path:
             sources=sorted({e["source"] for e in sub}),
             picks=_weekend_picks(sub, today),
             experiences=_experiences_for(page, experiences),
+            subs=_sub_buttons(sub, _experiences_for(page, experiences), genres),
         )
         out = DIST / page["path"] / "index.html"
         out.parent.mkdir(parents=True, exist_ok=True)

@@ -40,6 +40,8 @@ categories:
       - {id: japanese_culture, label: 和文化, examples: [茶道, 着付け, 書道, 座禅]}
       - {id: farm_nature, label: 農業・自然, examples: [収穫体験, 田植え, キャンプ]}
       - {id: learning, label: 学び・トーク, examples: [公開講座, トークイベント]}
+      - {id: brewery_tour, label: お酒の見学・試飲, examples: [ビール工場見学, 酒蔵見学, 蒸溜所ツアー, ワイナリー]}
+      - {id: food_making, label: 食づくり, examples: [うどん作り, そば打ち, カップヌードル作り]}
 
   - id: unique
     label: 変わり種

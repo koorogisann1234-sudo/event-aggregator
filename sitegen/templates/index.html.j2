@@ -147,6 +147,13 @@
           <button type="button" class="chip line-btn cat-{{ c.id }}" data-genre="{{ c.id }}" aria-pressed="false"><span class="ck" aria-hidden="true"></span><span class="dot" aria-hidden="true">{{ ic(cat_icons[c.id]) }}</span><span class="name">{{ c.label }}</span><span class="n">{{ c.count }}</span></button>
           {% endfor %}
         </div>
+        {# Kinds inside a genre: a row appears under the genre buttons while that genre is on (several kinds can be chosen). #}
+        {% for cid, rows in subs.items() %}
+        <div class="sub-row cat-{{ cid }}" data-for="{{ cid }}" role="group" aria-label="{{ (categories|selectattr('id', 'equalto', cid)|first).label }}の種類" hidden>
+          <span class="sub-label">種類</span>
+          {% for s in rows %}<button type="button" class="chip sub-btn" data-sub="{{ s.id }}" data-cat="{{ cid }}" aria-pressed="false"><span class="ck" aria-hidden="true"></span><span class="name">{{ s.label }}</span><span class="n">{{ s.count }}</span></button>{% endfor %}
+        </div>
+        {% endfor %}
         {# Period: one at a time, tap again to turn it off. Month buttons are relabelled by app.js from the viewer's date. #}
         <p class="f-label">時期<span class="f-hint">1つだけ・もう一度押すと外れる</span></p>
         <div class="when" role="group" aria-label="時期">
@@ -187,6 +194,27 @@
           <button type="button" class="reset" id="reset" hidden>条件をすべてクリア</button>
         </div>
       </section>
+      {# Any-time experiences in the list itself: shown while their genre (or one of their kinds) is chosen, or on the 体験 page. #}
+      {% if experiences %}
+      <section class="exp-results" id="expResults" aria-label="いつでも行ける体験" hidden{% if page.get('genre') == 'experience' %} data-always{% endif %}>
+        <h2 class="exp-results-h">いつでも行ける体験<span class="exp-results-n" id="expN"></span><span class="side-sub">予約していつでも行ける・大人向け</span></h2>
+        <ul class="exp-list">
+          {% for x in experiences %}
+          <li class="exp-item" data-cat="{{ x.category }}" data-sub="{{ x.subcategory }}" data-area="{{ x.area }}" data-text="{{ (x.name ~ ' ' ~ x.kind ~ ' ' ~ x.place)|lower }}">
+            <a href="{{ x.url }}" target="_blank" rel="noopener">
+              {% if x.photo %}<span class="thumb" aria-hidden="true"><img src="{{ base }}static/photos/{{ x.photo|replace('.jpg', '-s.webp') }}" alt="" loading="lazy" width="240" height="160"></span>{% endif %}
+              <span class="exp-item-body">
+                <span class="exp-item-kind">{{ x.kind }}</span>
+                <span class="exp-item-name">{{ x.name }}</span>
+                <span class="exp-place">{{ x.place }}{% if x.trip %}・日帰り（{{ x.trip }}）{% endif %}{% if x.price %}・{{ x.price }}{% endif %}</span>
+                {% if x.badges %}<span class="exp-badges">{% for b in x.badges %}<span class="exp-badge{% if b in ('試飲あり', '20歳以上') %} is-drink{% endif %}">{{ b }}</span>{% endfor %}</span>{% endif %}
+              </span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endif %}
       <ol class="cards" id="cards">
         {% set ns = namespace(group="") %}
         {% for e in events %}
@@ -194,7 +222,7 @@
         <li class="day-head" data-group="{{ e.group }}"><h2>{{ e.group_label }}</h2></li>
         {% endif %}
         <li class="card cat-{{ e.category }}" data-group="{{ e.group }}"
-            data-start="{{ e.start }}" data-end="{{ e.end }}" data-ranges="{{ e.ranges|join(' ') }}" data-cat="{{ e.category }}" data-area="{{ e.area }}" data-venue="{{ e.venue|trim }}"
+            data-start="{{ e.start }}" data-end="{{ e.end }}" data-ranges="{{ e.ranges|join(' ') }}" data-cat="{{ e.category }}" data-sub="{{ e.subcategory }}" data-area="{{ e.area }}" data-venue="{{ e.venue|trim }}"
             data-tags="{{ e.tags|join(' ') }}{% if e.free %} free{% endif %}{% if e.paid and not e.free %} paid{% endif %}"
             data-text="{{ (e.title ~ ' ' ~ e.venue ~ ' ' ~ e.subcategory_label ~ ' ' ~ e.summary)|lower }}">
           <div class="when-col">

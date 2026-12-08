@@ -256,6 +256,29 @@ button { font: inherit; cursor: pointer; color: inherit; }
 .strip-card img { display: block; width: 100%; height: auto; aspect-ratio: 3/2; object-fit: cover; }
 .strip-body { display: block; padding: 8px 12px 12px; }
 @media (min-width: 1200px) { .picks-strip { display: none; } }
+/* kinds inside a genre: a quieter row under the genre buttons */
+.sub-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding: 10px 12px;
+  border-radius: 10px; background: color-mix(in srgb, var(--c, var(--other)) 8%, var(--panel)); border: 1px solid color-mix(in srgb, var(--c, var(--other)) 25%, var(--panel)); }
+.sub-row[hidden] { display: none; }
+.sub-label { font-size: .75rem; font-weight: 700; color: color-mix(in srgb, var(--c, var(--other)) 80%, #000); margin-right: 2px; }
+.sub-btn { min-height: 34px; font-size: .8rem; }
+.sub-btn.is-on { border-color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 12%, var(--panel)); }
+
+/* any-time experiences inside the list (when 体験 is chosen) */
+.exp-results { margin: 8px 0 24px; padding: 14px 14px 6px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
+.exp-results[hidden] { display: none; }
+.exp-results-h { margin: 0 0 10px; font-family: var(--disp); font-size: 1.05rem; font-weight: 800; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.exp-results-n { font-family: var(--num); font-weight: 700; color: var(--accent); }
+.exp-list { list-style: none; margin: 0; padding: 0; }
+.exp-item[hidden] { display: none; }
+.exp-item a { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); color: inherit; text-decoration: none; }
+.exp-item:first-child a { border-top: 0; }
+.exp-item .thumb { float: none; flex: none; width: 96px; margin: 0; }
+.exp-item-body { min-width: 0; }
+.exp-item-kind { display: block; font-size: .75rem; font-weight: 700; color: var(--muted); }
+.exp-item-name { display: block; font-family: var(--disp); font-weight: 800; font-size: 1rem; line-height: 1.45; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent); }
+.exp-item a:hover .exp-item-name { text-decoration-color: var(--accent); }
+
 /* any-time experiences: the same sideways strip, shown on every width (it is not in the right column) */
 .exp-strip { margin: 20px -16px 0; }
 .exp-card { width: 236px; }

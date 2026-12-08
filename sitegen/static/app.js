@@ -6,7 +6,27 @@
   const countEl = document.getElementById("count");
   const emptyEl = document.getElementById("empty");
   const moreBtn = document.getElementById("loadMore");
-  const state = { when: "all", cats: new Set(), area: "all", tags: new Set(), q: "", limit: PAGE };
+  const state = { when: "all", cats: new Set(), subs: new Set(), area: "all", tags: new Set(), q: "", limit: PAGE };
+  // kinds inside a genre (subcategories): which genre each kind belongs to
+  const subBtns = Array.from(document.querySelectorAll(".sub-btn"));
+  const subRows = Array.from(document.querySelectorAll(".sub-row"));
+  const subCat = new Map(subBtns.map((b) => [b.dataset.sub, b.dataset.cat]));
+  // a genre with some of its kinds chosen only lets those kinds through
+  const kindOk = (cat, sub, st) => {
+    const chosen = [...st.subs].filter((s) => subCat.get(s) === cat);
+    return !chosen.length || chosen.includes(sub);
+  };
+  // any-time experiences listed above the dated events
+  const expBox = document.getElementById("expResults");
+  const exps = expBox ? Array.from(expBox.querySelectorAll(".exp-item")) : [];
+  function expMatches(el, st = state) {
+    const d = el.dataset;
+    if (st.cats.size ? !st.cats.has(d.cat) : !("always" in expBox.dataset)) return false;
+    if (!kindOk(d.cat, d.sub, st)) return false;
+    if (st.area !== "all" && d.area !== st.area) return false;
+    if (st.q && !d.text.includes(st.q)) return false;
+    return true;
+  }
 
   // Dates are worked out from the viewer's own clock, so "today" and the month buttons follow the day the page is opened.
   const pad = (n) => String(n).padStart(2, "0");
@@ -43,6 +63,7 @@
       if (!hit) return false;
     }
     if (st.cats.size && !st.cats.has(d.cat)) return false;
+    if (!kindOk(d.cat, d.sub, st)) return false;
     if (st.area !== "all" && d.area !== st.area) return false;
     if (st.tags.size) {
       const tags = d.tags.split(" ");
@@ -152,15 +173,21 @@
       lead.insertAdjacentHTML("afterend", `<li class="same-more"><button type="button" data-k="${k.replace(/"/g, "&quot;")}">同じ会場（${lead.dataset.venue.replace(/</g, "&lt;")}）のイベントをあと${n}件見る</button></li>`);
     }
     const shown = shownItems.length;
-    countEl.textContent = `${total}件のイベント`;
-    sheetApply.textContent = total ? `${total}件を見る` : "条件に合うイベントがありません";
-    sheetApply.disabled = !total;
-    emptyEl.hidden = total !== 0;
+    // experiences: a block above the list (they have no dates, so the period filter does not apply to them)
+    let nExp = 0;
+    for (const el of exps) { const on = expMatches(el); el.hidden = !on; if (on) nExp++; }
+    if (expBox) { expBox.hidden = !nExp; document.getElementById("expN").textContent = `${nExp}件`; }
+    const all = total + nExp;
+    countEl.textContent = !nExp ? `${total}件のイベント`
+      : total ? `${total}件のイベント・いつでも行ける体験${nExp}件` : `いつでも行ける体験${nExp}件`;
+    sheetApply.textContent = all ? `${all}件を見る` : "条件に合うイベントがありません";
+    sheetApply.disabled = !all;
+    emptyEl.hidden = all !== 0;
     moreBtn.hidden = shown >= open.length;
     moreBtn.textContent = `もっと見る（残り${open.length - shown}件）`;
     placeAds();
     // how many conditions are active: shown on the floating button, and the reset button appears
-    const active = state.cats.size + (state.when !== "all") + (state.area !== "all") + state.tags.size + (state.q ? 1 : 0);
+    const active = state.cats.size + state.subs.size + (state.when !== "all") + (state.area !== "all") + state.tags.size + (state.q ? 1 : 0);
     fabN.hidden = !active;
     fabN.textContent = active;
     resetBtn.hidden = !active;
@@ -169,10 +196,16 @@
   }
 
   // Each button shows how many events you would get by choosing it, given the other filters.
-  const countIf = (patch) => { const st = { ...state, ...patch }; let n = 0; for (const el of cards) if (matches(el, st)) n++; return n; };
+  const countIf = (patch) => {
+    const st = { ...state, ...patch }; let n = 0;
+    for (const el of cards) if (matches(el, st)) n++;
+    for (const el of exps) if (expMatches(el, st)) n++;
+    return n;
+  };
   function setN(btn, n) { btn.querySelector(".n").textContent = n; btn.classList.toggle("is-empty", n === 0); }
   function updateCounts() {
-    for (const b of genreBtns) setN(b, countIf({ cats: new Set([b.dataset.genre]) }));
+    for (const b of genreBtns) setN(b, countIf({ cats: new Set([b.dataset.genre]), subs: new Set() }));
+    for (const b of subBtns) setN(b, countIf({ cats: new Set([b.dataset.cat]), subs: new Set([b.dataset.sub]) }));
     for (const b of whenBtns) if (b.dataset.when !== "custom") setN(b, countIf({ when: b.dataset.when }));
     for (const b of condBtns) {
       const tags = new Set(state.tags); tags.add(b.dataset.tag);
@@ -190,7 +223,11 @@
     const parts = [];
     if (state.q) parts.push(`「${state.q}」`);
     if (state.area !== "all") parts.push(areaEl.options[areaEl.selectedIndex].text.replace(/（\d+）$/, ""));
-    genreBtns.forEach((b) => { if (state.cats.has(b.dataset.genre)) parts.push(label(b)); });
+    genreBtns.forEach((b) => {
+      if (!state.cats.has(b.dataset.genre)) return;
+      const kinds = subBtns.filter((s) => s.dataset.cat === b.dataset.genre && state.subs.has(s.dataset.sub)).map(label);
+      parts.push(kinds.length ? kinds.join("・") : label(b));
+    });
     if (state.when === "custom") parts.push(customLabel.textContent);
     else if (state.when !== "all") parts.push(label(whenBtns.find((b) => b.dataset.when === state.when)));
     condBtns.forEach((b) => { if (state.tags.has(b.dataset.tag)) parts.push(label(b)); });
@@ -238,6 +275,14 @@
   const whenBtns = Array.from(document.querySelectorAll(".pill[data-when]"));
 
   function syncGenres() {
+    // a genre turned off drops its chosen kinds; its kinds row shows only while it is on
+    for (const s of [...state.subs]) if (!state.cats.has(subCat.get(s))) state.subs.delete(s);
+    for (const r of subRows) r.hidden = !state.cats.has(r.dataset.for);
+    for (const b of subBtns) {
+      const on = state.subs.has(b.dataset.sub);
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-pressed", on);
+    }
     for (const b of genreBtns) {
       const on = state.cats.has(b.dataset.genre);
       b.classList.toggle("is-on", on);
@@ -253,6 +298,12 @@
     syncGenres(); state.limit = PAGE; render();
   }));
   allBtn.addEventListener("click", () => { state.cats.clear(); syncGenres(); state.limit = PAGE; render(); });
+  // kinds: any number; tapping again turns it off
+  subBtns.forEach((b) => b.addEventListener("click", () => {
+    const id = b.dataset.sub;
+    state.subs.has(id) ? state.subs.delete(id) : state.subs.add(id);
+    syncGenres(); state.limit = PAGE; render();
+  }));
 
   function setWhen(v) {
     state.when = v;

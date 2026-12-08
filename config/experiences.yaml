@@ -12,7 +12,9 @@
 # 項目
 #   name     : 名前（公式の表記）
 #   kind     : 種類の表示（ビール工場、酒蔵、蒸溜所、ワイナリー、食の体験、ものづくり）
-#   category : genres.yaml のジャンル id（そのジャンルのページにも出る）
+#   category : genres.yaml のジャンル id（すべて experience＝体験・ワークショップ）
+#   subcategory: 種類（brewery_tour＝お酒の見学・試飲 / food_making＝食づくり / craft＝ものづくり など。絞り込みの種類ボタンになる）
+#   area     : 首都圏なら tokyo_23 / tokyo_tama / kanagawa / saitama / chiba、首都圏の外は daytrip（エリアの絞り込みに使う）
 #   place    : 場所
 #   trip     : 首都圏の外のとき「都心から約◯時間」
 #   price    : 料金の目安（公式で確認した範囲で。わからなければ書かない）
@@ -25,8 +27,10 @@ experiences:
   # ---- 大手ビール工場
   - name: サントリー〈天然水のビール工場〉東京・武蔵野
     kind: ビール工場
-    category: unique
+    category: experience
+    subcategory: brewery_tour
     place: 東京・府中
+    area: tokyo_tama
     price: 有料ツアー（内容で変わる）
     badges: [試飲あり, 夜の回あり, 要予約]
     url: https://www.suntory.co.jp/factory/musashino/
@@ -34,24 +38,30 @@ experiences:
     checked: 2026-12-09
   - name: キリンビール 横浜工場
     kind: ビール工場
-    category: unique
+    category: experience
+    subcategory: brewery_tour
     place: 横浜・生麦
+    area: kanagawa
     badges: [試飲あり, 要予約]
     url: https://www.kirin.co.jp/experience/factory/yokohama/
     photo: beer-taps.jpg
     checked: 2026-12-09
   - name: YEBISU BREWERY TOKYO
     kind: ビール工場
-    category: unique
+    category: experience
+    subcategory: brewery_tour
     place: 東京・恵比寿
+    area: tokyo_23
     badges: [試飲あり, 要予約]
     url: https://www.sapporobeer.jp/brewery/y_museum/
     photo: beer-glass.jpg
     checked: 2026-12-09
   - name: アサヒビール 茨城工場
     kind: ビール工場
-    category: unique
+    category: experience
+    subcategory: brewery_tour
     place: 茨城・守谷
+    area: daytrip
     trip: 都心から約1時間
     price: 20歳以上 1,000円
     badges: [試飲あり, 20歳以上, 要予約]
@@ -60,8 +70,10 @@ experiences:
     checked: 2026-12-09
   - name: キリンビール 取手工場
     kind: ビール工場
-    category: unique
+    category: experience
+    subcategory: brewery_tour
     place: 茨城・取手
+    area: daytrip
     trip: 都心から約1時間
     price: 20歳以上 500円
     badges: [試飲あり, 20歳以上, 土日OK, 要予約]
@@ -73,7 +85,9 @@ experiences:
   - name: 木内酒造（常陸野ネストビール）
     kind: ビール造り体験
     category: experience
+    subcategory: brewery_tour
     place: 茨城・那珂
+    area: daytrip
     trip: 都心から約2時間
     badges: [試飲あり, 要予約]
     url: https://kodawari.cc/
@@ -83,8 +97,10 @@ experiences:
   # ---- 酒蔵・蒸溜所・ワイナリー
   - name: 小澤酒造（澤乃井）
     kind: 酒蔵
-    category: unique
+    category: experience
+    subcategory: brewery_tour
     place: 東京・青梅
+    area: tokyo_tama
     price: 見学無料
     badges: [試飲あり, 無料, 要予約]
     url: https://www.sawanoi-sake.com/
@@ -92,16 +108,20 @@ experiences:
     checked: 2026-12-09
   - name: 石川酒造
     kind: 酒蔵
-    category: unique
+    category: experience
+    subcategory: brewery_tour
     place: 東京・福生
+    area: tokyo_tama
     badges: [試飲あり, 要予約]
     url: https://tamajiman.com/
     photo: sake.jpg
     checked: 2026-12-09
   - name: サントリー 白州蒸溜所
     kind: 蒸溜所
-    category: unique
+    category: experience
+    subcategory: brewery_tour
     place: 山梨・北杜
+    area: daytrip
     trip: 都心から約2時間半
     price: 有料ツアー
     badges: [試飲あり, 要予約]
@@ -110,8 +130,10 @@ experiences:
     checked: 2026-12-09
   - name: キリン 富士御殿場蒸溜所
     kind: 蒸溜所
-    category: unique
+    category: experience
+    subcategory: brewery_tour
     place: 静岡・御殿場
+    area: daytrip
     trip: 都心から約2時間
     price: 見学ツアー 大人500円
     badges: [試飲あり, 要予約]
@@ -120,8 +142,10 @@ experiences:
     checked: 2026-12-09
   - name: シャトー・メルシャン 勝沼ワイナリー
     kind: ワイナリー
-    category: gourmet
+    category: experience
+    subcategory: brewery_tour
     place: 山梨・甲州市
+    area: daytrip
     trip: 都心から約1時間半
     badges: [試飲あり, 土日OK]
     url: https://www.chateaumercian.com/winery/katsunuma/
@@ -132,7 +156,9 @@ experiences:
   - name: カップヌードルミュージアム 横浜
     kind: 食の体験
     category: experience
+    subcategory: food_making
     place: 横浜・みなとみらい
+    area: kanagawa
     badges: [土日OK]
     url: https://www.cupnoodles-museum.jp/ja/yokohama/
     photo: food.jpg
@@ -140,7 +166,9 @@ experiences:
   - name: 丸亀製麺 手づくり体験教室 東京・立川
     kind: 食の体験
     category: experience
+    subcategory: food_making
     place: 東京・立川
+    area: tokyo_tama
     price: 1人 2,200円
     badges: [土日OK, 要予約]
     url: https://jp.marugame.com/tedukuri-class/
@@ -149,7 +177,9 @@ experiences:
   - name: すみだ江戸切子館
     kind: ものづくり
     category: experience
+    subcategory: craft
     place: 東京・錦糸町
+    area: tokyo_23
     badges: [要予約]
     url: https://www.edokiriko.net/
     photo: workshop.jpg
