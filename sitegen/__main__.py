@@ -143,10 +143,26 @@ def _group_series(events: list[dict]) -> list[dict]:
     Keyed on the title with run numbers, dates and bracketed labels removed (see _series_key), so a monthly race
     or "【日本酒会】/【ワイン会】…食べ飲み放題" shows as one card with "ほか◯日程" instead of filling the list.
     """
+    try:
+        conf = load_yaml("series.yaml") or {}
+    except FileNotFoundError:
+        conf = {}
+    organizers = [(o["name"], re.compile(o["words"], re.I)) for o in conf.get("organizers", [])]
+    record_orgs = {o["name"] for o in conf.get("organizers", []) if o.get("record")}
+    record_words = re.compile(conf["record_words"]) if conf.get("record_words") else None
+    record_label = next((s["label"] for c in load_genres()["categories"] for s in c["subcategories"] if s["id"] == "record_race"), "記録会")
     groups: dict[str, dict] = {}
     out = []
     for e in events:  # already sorted: the first one is the next date
-        k = _series_key(e["title"])
+        # the same organiser's weekly races at different venues (config/series.yaml) share one card
+        org = next((name for name, words in organizers if e["category"] == "sports" and words.search(e["title"])), None)
+        k = f"org:{org}" if org else _series_key(e["title"])
+        if org and k not in groups:
+            e["organizer_series"] = org
+        # time-trial races (small, timed, held every week) are a kind of their own, apart from festival-style races
+        if k not in groups and e["subcategory"] == "running" and (
+                org in record_orgs or (record_words and record_words.search(e["title"]))):
+            e["subcategory"], e["subcategory_label"] = "record_race", record_label
         if k in groups:
             g = groups[k]
             g["ranges"].append(f"{e['start']}~{e['end']}")
@@ -159,6 +175,8 @@ def _group_series(events: list[dict]) -> list[dict]:
     for e in out:
         if e["more_dates"]:
             e["date_label"] += f" ほか{e['more_dates']}日程"
+            if e.get("organizer_series"):
+                e["title"] = f"{e['organizer_series']}（次回：{e['title']}）"
     return out
 
 

@@ -1,11 +1,12 @@
 // Client-side filtering over server-rendered cards (works without JS: all cards are visible).
 (function () {
-  const PAGE = 60;
+  const PAGE = 20;  // cards shown before "もっと見る"（大手のイベントサイトは1画面10〜15件）
   const cards = Array.from(document.querySelectorAll("#cards .card"));
   const heads = Array.from(document.querySelectorAll("#cards .day-head"));
   const countEl = document.getElementById("count");
   const emptyEl = document.getElementById("empty");
   const moreBtn = document.getElementById("loadMore");
+  const listCount = document.getElementById("listCount");
   const state = { when: "all", cats: new Set(), subs: new Set(), area: "all", tags: new Set(), q: "", limit: PAGE };
   // kinds inside a genre (subcategories): which genre each kind belongs to
   const subBtns = Array.from(document.querySelectorAll(".sub-btn"));
@@ -40,6 +41,9 @@
   const nextEnd = new Date(today.getFullYear(), today.getMonth() + 2, 0);
   const ranges = {
     today: [iso(today), iso(today)],
+    tomorrow: [iso(addDays(today, 1)), iso(addDays(today, 1))],
+    // this Saturday and Sunday (on a Sunday: just today)
+    weekend: dow === 0 ? [iso(today), iso(today)] : [iso(addDays(today, 6 - dow)), iso(addDays(today, 7 - dow))],
     week: [iso(today), iso(addDays(today, (7 - dow) % 7))],  // today .. this Sunday
     thismonth: [iso(today), iso(endOfMonth)],
     nextmonth: [iso(nextFirst), iso(nextEnd)],
@@ -47,6 +51,12 @@
   };
   document.querySelector('[data-when="thismonth"] .num').textContent = today.getMonth() + 1;
   document.querySelector('[data-when="nextmonth"] .num').textContent = nextFirst.getMonth() + 1;
+  for (const b of document.querySelectorAll(".bdg-end")) {
+    const end = b.dataset.end, start = b.closest(".card").dataset.start;
+    const left = (new Date(end + "T00:00:00") - today) / 86400000;
+    b.hidden = !(start <= iso(today) && left >= 0 && left <= 7);
+    b.textContent = left === 0 ? "今日まで" : `あと${left}日`;
+  }
   const range = { from: "", to: "", done: true };  // done: the last tap set the end day
 
   // st: the filter state to test against (the live one, or a "what if" copy for the counts on the buttons)
@@ -178,6 +188,7 @@
     for (const el of exps) { const on = expMatches(el); el.hidden = !on; if (on) nExp++; }
     if (expBox) { expBox.hidden = !nExp; document.getElementById("expN").textContent = `${nExp}件`; }
     const all = total + nExp;
+    listCount.textContent = total ? `全${total}件中 1〜${shown}件` : "";
     countEl.textContent = !nExp ? `${total}件のイベント`
       : total ? `${total}件のイベント・いつでも行ける体験${nExp}件` : `いつでも行ける体験${nExp}件`;
     sheetApply.textContent = all ? `${all}件を見る` : "条件に合うイベントがありません";
@@ -207,6 +218,8 @@
     for (const b of genreBtns) setN(b, countIf({ cats: new Set([b.dataset.genre]), subs: new Set() }));
     for (const b of subBtns) setN(b, countIf({ cats: new Set([b.dataset.cat]), subs: new Set([b.dataset.sub]) }));
     for (const b of whenBtns) if (b.dataset.when !== "custom") setN(b, countIf({ when: b.dataset.when }));
+    for (const b of quickWhen) setN(b, countIf({ when: b.dataset.when }));
+    for (const b of presets) setN(b, countIf({ when: b.dataset.when, tags: new Set(b.dataset.tags.split(" ")) }));
     for (const b of condBtns) {
       const tags = new Set(state.tags); tags.add(b.dataset.tag);
       if (b.dataset.tag === "free") tags.delete("paid"); else if (b.dataset.tag === "paid") tags.delete("free");
@@ -273,6 +286,8 @@
   const allBtn = document.querySelector("[data-genre-all]");
   const genreBtns = Array.from(document.querySelectorAll("[data-genre]"));
   const whenBtns = Array.from(document.querySelectorAll(".pill[data-when]"));
+  const quickWhen = Array.from(document.querySelectorAll(".quick-btn[data-when]"));
+  const presets = Array.from(document.querySelectorAll(".preset-btn"));
 
   function syncGenres() {
     // a genre turned off drops its chosen kinds; its kinds row shows only while it is on
@@ -307,9 +322,28 @@
 
   function setWhen(v) {
     state.when = v;
-    whenBtns.forEach((b) => { const on = b.dataset.when === v; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
+    [...whenBtns, ...quickWhen].forEach((b) => { const on = b.dataset.when === v; b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); });
     if (v !== "custom") closeCal();
+    syncPresets();
   }
+  // above the list: today / tomorrow / this weekend (the same as the period buttons in the filter panel)
+  quickWhen.forEach((b) => b.addEventListener("click", () => {
+    setWhen(state.when === b.dataset.when ? "all" : b.dataset.when);
+    state.limit = PAGE; render();
+  }));
+  // common searches: one tap sets the period and conditions together; tapping it again clears them
+  const presetOn = (b) => state.when === b.dataset.when && state.tags.size === b.dataset.tags.split(" ").length
+    && b.dataset.tags.split(" ").every((t) => state.tags.has(t));
+  function syncPresets() {
+    for (const b of presets) { const on = presetOn(b); b.classList.toggle("is-on", on); b.setAttribute("aria-pressed", on); }
+  }
+  presets.forEach((b) => b.addEventListener("click", () => {
+    const on = presetOn(b);
+    state.tags = on ? new Set() : new Set(b.dataset.tags.split(" "));
+    syncConds();
+    setWhen(on ? "all" : b.dataset.when);
+    state.limit = PAGE; render();
+  }));
   // one period at a time; tapping the chosen one again turns it off. 時期指定 opens the calendar instead.
   whenBtns.forEach((b) => b.addEventListener("click", () => {
     if (b.dataset.when === "custom") { setWhen("custom"); openCal(); }
@@ -403,7 +437,7 @@
     state.tags.has(t) ? state.tags.delete(t) : state.tags.add(t);
     // 無料 and 有料 exclude each other
     if (state.tags.has(t) && (t === "free" || t === "paid")) state.tags.delete(t === "free" ? "paid" : "free");
-    syncConds(); state.limit = PAGE; render();
+    syncConds(); syncPresets(); state.limit = PAGE; render();
   }));
   let timer;
   document.getElementById("q").addEventListener("input", (e) => {
@@ -426,7 +460,7 @@
   resetBtn.addEventListener("click", () => {
     state.cats.clear(); syncGenres(); setWhen("all"); clearRange();
     state.area = "all"; document.getElementById("area").value = "all";
-    state.tags.clear(); syncConds();
+    state.tags.clear(); syncConds(); syncPresets();
     state.q = ""; document.getElementById("q").value = "";
     state.limit = PAGE; render();
   });

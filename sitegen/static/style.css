@@ -435,3 +435,35 @@ a.ph-credit:hover { text-decoration: underline; }
 .ph-credits ul { margin: 6px 0 0; padding-left: 1.2em; }
 .ph-credits a { color: inherit; }
 @media (max-width: 600px) { .thumb .ph-credit { font-size: .55rem; padding: 0 3px; } .thumb .ph-y { display: none; } }
+
+/* Above the list (as on the big event sites): today / tomorrow / this weekend, then one-tap common searches, then "全◯件中 1〜20件" */
+.quick { margin: 4px 0 14px; }
+.quick-when { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.quick-btn { font-family: var(--disp); font-weight: 700; font-size: 1rem; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); cursor: pointer; }
+.quick-btn:hover { border-color: #9aa3b0; }
+.quick-btn.is-on { border-color: var(--accent); background: var(--accent); color: #fff; }
+.quick-btn .n, .preset-btn .n { font-family: var(--num); font-weight: 600; font-size: .8rem; color: var(--dim); }
+.quick-btn .n::after, .preset-btn .n::after { content: "件"; font-family: "BIZ UDPGothic", sans-serif; font-size: .66rem; margin-left: 1px; }
+.quick-btn .n:empty, .preset-btn .n:empty { display: none; }
+.quick-btn.is-on .n { color: #dbe5ff; }
+.quick-presets { display: flex; gap: 8px; align-items: center; margin-top: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.quick-presets::-webkit-scrollbar { display: none; }
+.quick-label { flex: none; font-size: .78rem; color: var(--dim); }
+.preset-btn { flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 36px; padding: 0 12px; border: 1px solid var(--line); border-radius: 9999px;
+  background: var(--panel); color: var(--muted); font-size: .86rem; cursor: pointer; white-space: nowrap; }
+.preset-btn:hover { border-color: #9aa3b0; }
+.preset-btn.is-on { border-color: var(--accent); background: #eaf0ff; color: #1b3f9e; }
+.preset-btn.is-empty:not(.is-on) { display: none; }
+.list-count { margin: 12px 0 0; font-size: .82rem; color: var(--dim); }
+.list-count:empty { display: none; }
+
+/* Status badges on a card: read before the date (まもなく終了 / 無料 / 予約不要) */
+.badges { margin: 0 0 4px; line-height: 1.9; }  /* inline badges flow beside the floated photo (a flex box would be squeezed) */
+.bdg { display: inline-block; margin: 0 6px 2px 0; font-family: var(--disp); font-weight: 700; font-size: .74rem; line-height: 1; padding: 5px 8px; border-radius: 4px; }
+.bdg[hidden] { display: none; }
+/* phones: the count above the list (全◯件中 1〜20件) is enough */
+@media (max-width: 960px) { .qb-foot .result-count { display: none; } }
+.bdg-end { background: #c92a2a; color: #fff; }
+.bdg-free { background: #047857; color: #fff; }
+.bdg-walkin { background: #fff; color: #0b6b4c; border: 1px solid #0b8a5f; }

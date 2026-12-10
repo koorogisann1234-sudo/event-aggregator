@@ -1,0 +1,31 @@
+# 同じ主催者が会場を変えて毎週のように開く大会を、1枚のカードにまとめる（sitegen が読む）。
+#
+# - タイトルに words（正規表現）が入っているイベントを1つのグループにする
+# - カードのタイトルは「name（次回：いちばん近い回のタイトル）」、日付は次回で「ほか◯日程」を付ける
+# - リンクは次回の大会ページ。ほかの会場・日程はそこから主催者のページでたどれる
+# - record: true は「記録会」（タイムを測る小さなレース。お祭り型の大会と分けて、種類「記録会」にする）
+# - 同じ大会名の繰り返し（第59回・第60回…）は、これとは別に、名前でまとめている（sitegen の _series_key）
+#
+# 2026-12-10：ランニングが掲載の6割近くになっていたため。記録会シリーズを主催者ごとにまとめた
+
+organizers:
+  - {name: UP RUN の記録会, record: true, words: "UP ?RUN"}
+  - {name: スポーツメイトランの記録会, record: true, words: "スポーツメイトラン"}
+  - {name: THE CHALLENGE RACE（陸連公認の記録会）, record: true, words: "CHALLENGE RACE"}
+  - {name: 国営昭和記念公園のランニング大会, words: "国営昭和記念公園"}
+  - {name: BOOST のランニング大会, words: "BOOST"}
+  - {name: 荒川スマイルマラソン・季節のハーフ, record: true, words: "荒川スマイル|季節の(荒川|彩湖)"}
+  - {name: みちくさマラソン, words: "みちくさ"}
+  - {name: 赤羽の記録会, record: true, words: "赤羽"}
+  - {name: 豊洲の記録会, record: true, words: "豊洲(マンスリー|ウィークデー)|豊洲ぐるり"}
+  - {name: 多摩川の記録会, record: true, words: "多摩川ハーフ|多摩川マラソングランプリ|二子玉|多摩川諏訪|こりゃ多摩"}
+  - {name: 彩湖の記録会, record: true, words: "彩湖"}
+  - {name: 皇居の記録会, record: true, words: "皇居(健康ラン|前 ?ぐるぐる)"}
+  - {name: 神奈川のチャリティーラン（GREEN PARK・BLUE RIVER）, words: "in KANAGAWA -チャリティーラン-"}
+  - {name: 上野の森のマラソン, words: "上野の森"}
+  - {name: OGAWA TRAIL FESTIVAL, words: "OGAWA TRAIL"}
+  - {name: 柏の葉のマラソン, words: "柏の葉"}
+  - {name: 年末走り納めマラソン, words: "走り納め"}
+
+# まとめの対象でなくても、タイトルにこれがあれば「記録会」にする
+record_words: "記録会|月例|マンスリー|ウィークデー|シューズトライアル|赤羽トライアル"

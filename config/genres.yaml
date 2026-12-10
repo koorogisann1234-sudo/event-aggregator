@@ -5,6 +5,8 @@ categories:
     subcategories:
       - {id: fitness_race, label: フィットネスレース, examples: [HYROX, スパルタンレース, 障害物レース]}
       - {id: running, label: ランニング, examples: [マラソン, トレラン, ナイトラン]}
+      - {id: record_race, label: 記録会, examples: [月例マラソン, 記録会, 公認記録会]}
+      - {id: walking, label: ウォーキング, examples: [ウォーキング大会, ツーデーウオーク, 街歩き]}
       - {id: yoga, label: ヨガ・マインドフルネス, examples: [屋外ヨガ, SUPヨガ, 瞑想会]}
       - {id: cycling, label: 自転車・トライアスロン, examples: [ロングライド, ヒルクライム]}
       - {id: outdoor, label: アウトドア・アクティビティ, examples: [SUP, カヌー, ボルダリング, 登山]}
