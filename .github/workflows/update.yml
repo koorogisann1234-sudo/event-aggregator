@@ -39,11 +39,30 @@ jobs:
           git diff --cached --quiet || git commit -m "データ更新 $(TZ=Asia/Tokyo date '+%Y-%m-%d %H:%M')"
           git push
 
+      # The site lives on Cloudflare Pages (https://shutoken-event.pages.dev/). GitHub Pages only keeps
+      # "moved" pages that forward to it. Until the Cloudflare secrets are registered, GitHub Pages keeps
+      # serving the full site as before, so the site never goes dark.
+      - name: Is Cloudflare set up?
+        id: cf
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ] && [ -d sitegen/dist-moved ]; then echo "on=yes" >> "$GITHUB_OUTPUT"; else echo "on=no" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Publish to Cloudflare Pages
+        if: steps.cf.outputs.on == 'yes'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy sitegen/dist --project-name=shutoken-event --branch=main --commit-dirty=true
+
       - uses: actions/configure-pages@v5
 
+      # only after Cloudflare succeeded (a failed step above stops the job), the old address gets the forwarding pages
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: sitegen/dist
+          path: ${{ steps.cf.outputs.on == 'yes' && 'sitegen/dist-moved' || 'sitegen/dist' }}
 
       - name: Keep the run report for the check job
         uses: actions/upload-artifact@v4

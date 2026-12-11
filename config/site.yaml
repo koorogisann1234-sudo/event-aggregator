@@ -1,7 +1,12 @@
 # サイト全体の設定（sitegen が読む）。ここに書く値はどれもページに公開されるもので、秘密ではない。
 
 # 公開しているサイトの住所（最後の / まで）。独自ドメインに変えたらここを直す。
-site_url: "https://koorogisann1234-sudo.github.io/event-aggregator/"
+# 2026-12 に GitHub Pages から Cloudflare Pages へ移した（GitHub Pages は商用目的のサイト向けではないため）。
+site_url: "https://shutoken-event.pages.dev/"
+
+# 前の住所。ここに書くと、前の住所の各ページに「移転しました」と新しい住所への自動転送を出す
+# （sitegen/dist-moved に作り、GitHub Pages で公開する）。空なら作らない。
+old_site_url: "https://koorogisann1234-sudo.github.io/event-aggregator/"
 
 # Google Search Console の所有権の確認コード。
 # Search Console で「URL プレフィックス」に site_url を入れ、確認方法「HTML タグ」を選ぶと

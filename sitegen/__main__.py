@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+from html import escape as html_escape
 import os
 import re
 import shutil
@@ -22,6 +23,7 @@ from common.db import connect, init_db
 JST = timezone(timedelta(hours=9))
 HERE = Path(__file__).resolve().parent
 DIST = HERE / "dist"
+MOVED = HERE / "dist-moved"  # the old address (GitHub Pages): one forwarding page per page of the new site
 
 TAG_LABELS = {
     "free": "無料", "under_3000": "3,000円以下", "over_3000": "3,000円超",
@@ -405,7 +407,9 @@ def _site_conf() -> dict:
     except FileNotFoundError:
         conf = {}
     url = os.environ.get("SITE_URL") or conf.get("site_url") or "https://koorogisann1234-sudo.github.io/event-aggregator/"
+    old = (conf.get("old_site_url") or "").strip()
     return {"site_url": url if url.endswith("/") else url + "/",
+            "old_site_url": old if not old or old.endswith("/") else old + "/",
             "gsc": (conf.get("google_site_verification") or "").strip(),
             "ga4": (conf.get("ga4_measurement_id") or "").strip()}
 
@@ -607,6 +611,38 @@ def _sitemap(pages: list[dict], site_url: str, today: date) -> str:
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
 
 
+def _robots(site_url: str) -> str:
+    return f"User-agent: *\nAllow: /\n\nSitemap: {site_url}sitemap.xml\n"
+
+
+def _moved_page(new_url: str) -> str:
+    """A page for the old address. GitHub Pages cannot send a 301, so the page points search engines to
+    the new address (canonical) and sends people there at once (meta refresh + script, keeping ?query and #hash)."""
+    u = html_escape(new_url, quote=True)
+    return f"""<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>移転しました｜首都圏イベントまとめ</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="{u}">
+<meta http-equiv="refresh" content="0; url={u}">
+<script>location.replace({json.dumps(new_url)} + location.search + location.hash);</script>
+</head><body style="font-family:sans-serif;padding:24px;line-height:1.7">
+<p>首都圏イベントまとめは新しい住所に移りました。自動で移動しない場合は、こちらを開いてください。</p>
+<p><a href="{u}">{u}</a></p>
+</body></html>
+"""
+
+
+def _write_moved(paths: list[str], site_url: str) -> None:
+    if MOVED.exists():
+        shutil.rmtree(MOVED)
+    for path in paths:
+        out = MOVED / path / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(_moved_page(site_url + path), encoding="utf-8")
+    (MOVED / "404.html").write_text(_moved_page(site_url), encoding="utf-8")
+
+
 def build() -> Path:
     init_db()
     today = datetime.now(JST).date()
@@ -677,6 +713,9 @@ def build() -> Path:
                                        current_months=current_months, sources=sorted({e["source"] for e in events})),
                        encoding="utf-8")
     (DIST / "sitemap.xml").write_text(_sitemap(pages, site["site_url"], today), encoding="utf-8")  # past months are not listed
+    (DIST / "robots.txt").write_text(_robots(site["site_url"]), encoding="utf-8")
+    if site["old_site_url"]:
+        _write_moved([p["path"] for p in pages] + [p["path"] for p in past], site["site_url"])
     print(f"{len(events)}件のイベントで生成しました: {DIST / 'index.html'}（ほかに検索用のページ {len(pages) - 1} ページ）")
     return DIST
 
