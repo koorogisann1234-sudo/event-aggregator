@@ -467,3 +467,7 @@ a.ph-credit:hover { text-decoration: underline; }
 .bdg-end { background: #c92a2a; color: #fff; }
 .bdg-free { background: #047857; color: #fff; }
 .bdg-walkin { background: #fff; color: #0b6b4c; border: 1px solid #0b8a5f; }
+
+/* Top page heading: one small line instead of a big hero (the events come first) */
+.top-h1 { margin: 0; font-family: var(--disp); font-weight: 700; font-size: 1.05rem; line-height: 1.5; color: var(--ink); }
+.top-h1-sub { font-weight: 500; font-size: .86rem; color: var(--dim); }

@@ -65,9 +65,8 @@
       {% if page.text %}<p class="page-text">{{ page.text }}</p>{% endif %}
       {% if page.facts %}<ul class="page-facts">{% for label, v in page.facts %}<li>{{ label }}<span class="n">{{ v }}</span></li>{% endfor %}</ul>{% endif %}
       {% else %}
-      <h1 class="hero-title">今週末、<br class="sp">どこ行く？</h1>
-      <p class="hero-meta"><span class="led" aria-hidden="true"></span>いま <strong>{{ events|length }}</strong> 件のイベントを掲載しています</p>
-      <p class="hero-lead">東京・神奈川・埼玉・千葉で開かれるスポーツ、グルメ、アート、体験のイベントを、いろいろなサイトから集めています。</p>
+      {# One small line, as on the big event sites: tells search engines and first-time visitors what this is, and leaves the screen to the events. #}
+      <h1 class="top-h1">首都圏の週末イベントまとめ<span class="top-h1-sub">（東京・神奈川・埼玉・千葉）</span></h1>
       {% endif %}
     </div>
 
