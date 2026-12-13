@@ -16,3 +16,7 @@ google_site_verification: "wTIJg4EDMdZ3uDADFV8vfAcXBJ64RdgiIZvemrnUOz0"
 
 # Google アナリティクス 4 の測定 ID（例: G-ABC123XYZ）。空なら計測しない。
 ga4_measurement_id: "G-SMNXGCSQDZ"
+
+# お問い合わせフォームの URL（Google フォームなど）。「このサイトについて」のページに出す。
+# 運営者のメールアドレスはサイトに載せない。空なら「準備中」と出す。
+contact_url: ""

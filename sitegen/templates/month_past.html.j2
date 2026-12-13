@@ -49,10 +49,10 @@
   </div>
 </div>
 
-<nav class="browse" aria-label="ジャンル・エリア・月から探す">
+<nav class="browse" aria-label="目的・ジャンル・エリア・月から探す">
   <div class="wrap narrow">
-    <h2 class="browse-h">ジャンル・エリア・月から探す</h2>
-    {% for title, key in [("ジャンル", "genre"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
+    <h2 class="browse-h">目的・ジャンル・エリア・月から探す</h2>
+    {% for title, key in [("目的・条件", "cond"), ("季節の特集", "season"), ("ジャンル", "genre"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
     {% if browse[key] %}
     <h3 class="browse-sub">{{ title }}</h3>
     <ul class="browse-list">
@@ -65,6 +65,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
+    {% include "_footer_links.html.j2" %}
     <p>掲載情報は各情報源（{{ sources|join('、') }}）から自動で集めたものです。日時・料金・開催の有無は変わることがあるので、お出かけ前に必ず公式ページで確認してください。</p>
     {% if ga4 %}<p>このサイトは、よく見られているイベントを知るために Google アナリティクスを使っています。集めるのは匿名の利用状況（見たページ、押したリンクなど）で、個人を特定する情報は集めていません。</p>{% endif %}
   </div>

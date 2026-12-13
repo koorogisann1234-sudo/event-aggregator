@@ -15,3 +15,7 @@ queries:
   - {genre: night, q: "ライトアップ イルミネーション 東京 {month}"}
   - {genre: open_lab, q: "一般公開 研究所 見学 首都圏 {month}"}
   - {genre: temple_shrine, q: "特別公開 寺 東京 {month}"}
+  # seasonal: searched 1-2 months ahead so the season page (season/<id>/) has enough to open early
+  - {genre: animals_nature, q: "梅まつり 関東 {month} 開催"}
+  - {genre: animals_nature, q: "桜まつり お花見 イベント 東京 神奈川 {month}"}
+  - {genre: farm_nature, q: "いちご狩り 千葉 埼玉 {month}"}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="{{ base }}static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{{ base }}static/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ base }}static/app-icon-192.png">
+  {# About / privacy / ads: site information pages (needed for ad networks' reviews and the stealth-marketing rules). #}
+  <title>{{ page.title }}</title>
+  <meta name="description" content="{{ page.description }}">
+  <link rel="canonical" href="{{ site_url }}{{ page.path }}">
+  {% if gsc %}<meta name="google-site-verification" content="{{ gsc }}">{% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="{{ base }}static/style.css?v={{ build_id }}">
+  {% if ga4 %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga4 }}"></script>
+  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "{{ ga4 }}");</script>
+  {% endif %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ base }}"><span class="brand-mark" aria-hidden="true"></span>首都圏イベントまとめ</a>
+  <p class="updated">{{ built_at }} 更新</p>
+</header>
+
+<div class="wrap layout narrow">
+  <article class="info">
+    <nav class="crumbs" aria-label="パンくずリスト"><ol>
+      {% for name, path in page.crumbs %}<li>{% if not loop.last %}<a href="{{ base }}{{ path }}">{{ name }}</a>{% else %}<span aria-current="page">{{ name }}</span>{% endif %}</li>{% endfor %}
+    </ol></nav>
+    <h1 class="hero-title is-sub">{{ page.h1 }}</h1>
+
+    {% if page.info == "about" %}
+    <h2>目的</h2>
+    <p>首都圏イベントまとめは、東京・神奈川・埼玉・千葉で開かれるスポーツ、グルメ、アート、体験などのイベントを集めて、日付順に一覧にしているサイトです。20代・30代の人が、週末や仕事帰りの予定を探しやすくすることを目的にしています。</p>
+    <h2>情報の集め方</h2>
+    <p>イベントの情報は、次の情報源から自動で集め、ルールで選び分けてから掲載しています。</p>
+    <ul>{% for s in sources %}<li>{{ s }}</li>{% endfor %}</ul>
+    <p>集めた情報は数日おきに自動で更新しています。日時・料金・開催の有無は変わることがあるので、お出かけ前に必ず各イベントの公式ページで確認してください。主催者の公式ページをまだ確認できていない情報には「公式未確認」と表示しています。</p>
+    <h2>写真について</h2>
+    <p>一覧の写真は、Unsplash のフリー素材などを使ったイメージです。一部の施設は Wikimedia Commons の写真（ライセンスとクレジットは各ページの下に表示）を使っています。実際のイベントの様子ではありません。</p>
+    <h2>運営者</h2>
+    <p>個人で運営しています。</p>
+    <h2>お問い合わせ</h2>
+    {% if contact_url %}<p>掲載内容の誤り、掲載の取りやめのご希望、そのほかのお問い合わせは、<a href="{{ contact_url }}" target="_blank" rel="noopener">お問い合わせフォーム</a>からお送りください。</p>
+    {% else %}<p>お問い合わせの窓口は準備中です。</p>{% endif %}
+
+    {% elif page.info == "privacy" %}
+    <h2>アクセス解析</h2>
+    <p>このサイトでは、よく見られているページやイベントを知るために、Google が提供するアクセス解析ツール「Google アナリティクス」を使っています。Google アナリティクスは Cookie を使って、見たページ、押したリンク、使っている端末の種類などの利用状況を集めます。集める情報は匿名で、個人を特定するものではありません。</p>
+    <p>集めた情報の扱いは、<a href="https://policies.google.com/technologies/partner-sites?hl=ja" target="_blank" rel="noopener">Google のポリシーと規約</a>に従います。ブラウザの設定で Cookie を無効にすると、情報の収集を止められます。また、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" target="_blank" rel="noopener">Google アナリティクス オプトアウト アドオン</a>でも止められます。</p>
+    <h2>広告とアフィリエイト</h2>
+    <p>このサイトには、アフィリエイト・プログラム（紹介したサービスの利用に応じて報酬を受け取る仕組み）による広告を掲載することがあります。広告の配信事業者は、利用者の興味に合わせた広告を出すために Cookie を使うことがあります。詳しくは<a href="{{ base }}ads/">広告について</a>をご覧ください。</p>
+    <h2>個人情報</h2>
+    <p>このサイトには会員登録の仕組みはなく、名前やメールアドレスなどの個人情報を入力していただくことはありません。お問い合わせフォームを使う場合は、いただいた情報を返信のためだけに使います。</p>
+    <h2>免責事項</h2>
+    <p>掲載している情報は、できるだけ正確になるよう努めていますが、内容を保証するものではありません。このサイトの情報を使って生じた損害について、運営者は責任を負いません。リンク先のサイトの内容についても同様です。</p>
+    <h2>変更</h2>
+    <p>この方針は、必要に応じて変更することがあります。変更したときは、このページでお知らせします。</p>
+    <p class="info-date">制定：2026年12月11日</p>
+
+    {% elif page.info == "ads" %}
+    <h2>このサイトの広告</h2>
+    <p>このサイトは、運営費をまかなうために、アフィリエイト・プログラムを使った広告を掲載することがあります。広告のリンクから商品やサービスを申し込むと、運営者に報酬が支払われることがあります。</p>
+    <h2>広告の表示のしかた</h2>
+    <ul>
+      <li>広告やアフィリエイトのリンクには、「広告」または「PR」と表示します。</li>
+      <li>アフィリエイトのリンクを含むページには、ページの上部にそのことを書きます。</li>
+      <li>イベントの一覧の並び順は、広告やアフィリエイトの有無によって変えません。</li>
+    </ul>
+    <p>これは、景品表示法の「ステルスマーケティング（広告であることを隠した宣伝）」の規制に沿った対応です。</p>
+    <h2>利用している、または利用する予定のサービス</h2>
+    <p>アフィリエイト・サービス（ASP）を通じて、体験予約サイト、旅行・宿泊予約サイト、通販サイトの広告を掲載することがあります。利用を始めたサービスは、このページに追記します。</p>
+    {% endif %}
+  </article>
+</div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    {% include "_footer_links.html.j2" %}
+  </div>
+</footer>
+</body>
+</html>

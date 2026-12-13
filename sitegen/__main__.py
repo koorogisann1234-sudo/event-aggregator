@@ -333,20 +333,28 @@ def _experiences_for(page: dict, all_exp: list[dict]) -> list[dict]:
     return []
 
 
-def _season_now(today: date) -> list[dict]:
-    """Seasons in config/seasons.yaml whose months include this month (two can overlap, e.g. autumn leaves and winter lights)."""
+def _season_now(today: date, ahead: int = 0) -> list[dict]:
+    """Seasons in config/seasons.yaml whose months include this month (two can overlap, e.g. autumn leaves and winter lights).
+
+    ahead=2 also takes seasons starting within the next two months: their pages go up early, so search engines
+    have found them by the time people search (the top page strip still waits for the season itself).
+    """
     try:
         seasons = (load_yaml("seasons.yaml") or {}).get("seasons") or []
     except FileNotFoundError:
         return []
-    return [s for s in seasons if today.month in s.get("months", [])]
+    soon = {(today.month - 1 + k) % 12 + 1 for k in range(ahead + 1)}
+    return [s for s in seasons if soon & set(s.get("months", []))]
 
 
 def _season_events(season: dict, events: list[dict]) -> list[dict]:
     """Events matching any theme of the season (title or kind), each tagged with the first theme it matches."""
     out = []
     themes = [(t["name"], re.compile(t["words"])) for t in season["themes"]]
+    skip = set(season.get("exclude_categories") or [])  # e.g. spring: "さくらマラソン" is a race, not cherry blossoms
     for e in events:
+        if e["category"] in skip:
+            continue
         text = f"{e['title']} {e['subcategory_label']}"
         name = next((n for n, rx in themes if rx.search(text)), None)
         if name:
@@ -360,6 +368,8 @@ def _season_year(season: dict, today: date) -> str:
     if months and months[0] > months[-1]:  # wraps over the new year
         y = today.year if today.month >= months[0] else today.year - 1
         return f"{y}-{y + 1}"
+    if months and today.month > months[-1]:  # already over this year: the page is for next year's (built ahead)
+        return str(today.year + 1)
     return str(today.year)
 
 
@@ -410,6 +420,7 @@ def _site_conf() -> dict:
     old = (conf.get("old_site_url") or "").strip()
     return {"site_url": url if url.endswith("/") else url + "/",
             "old_site_url": old if not old or old.endswith("/") else old + "/",
+            "contact_url": (conf.get("contact_url") or "").strip(),
             "gsc": (conf.get("google_site_verification") or "").strip(),
             "ga4": (conf.get("ga4_measurement_id") or "").strip()}
 
@@ -451,7 +462,7 @@ def _pages(events: list[dict], genres: dict, today: date, extra_counts: dict | N
                               + (f"予約していつでも行ける体験も{(extra_counts or {})[cid]}件あります。" if (extra_counts or {}).get(cid) else ""),
                       "description": f"首都圏（東京・神奈川・埼玉・千葉）の{label}イベント{len(sub)}件を日付順に掲載。" + (f"{'、'.join(kinds)}など。" if kinds else "") + "週末や仕事帰りの予定さがしに。",
                       "crumbs": [home, (label, f"genre/{cid}/")]})
-    for s in _season_now(today):
+    for s in _season_now(today, ahead=2):
         sub = _season_events(s, events)
         if len(sub) < COMBO_MIN:
             continue
@@ -463,6 +474,12 @@ def _pages(events: list[dict], genres: dict, today: date, extra_counts: dict | N
                       "lead": f"首都圏の{'・'.join(names)}を{len(sub)}件、日付順にまとめています。期間や点灯時間は各公式ページで確認してください。",
                       "description": f"東京・神奈川・埼玉・千葉の{'・'.join(names)} {year}。{len(sub)}件を開催期間つきで掲載。",
                       "crumbs": [home, (f"{s['label']}の特集", f"season/{s['id']}/")]})
+    wd = today.weekday()
+    sat = today - timedelta(1) if wd == 6 else today + timedelta(5 - wd)  # Sunday: this weekend's Saturday
+    sun = sat + timedelta(1)
+    for cond in _cond_pages(events, today, sat, sun):
+        if len(cond["events"]) >= COMBO_MIN:
+            pages.append({**cond, "kind": "cond", "crumbs": [home, (cond["crumb"], cond["path"])]})
     for aid, slug in AREA_SLUGS.items():
         alabel = AREA_LABELS[aid]
         sub = [e for e in events if e["area"] == aid]
@@ -502,6 +519,35 @@ def _pages(events: list[dict], genres: dict, today: date, extra_counts: dict | N
     return pages
 
 
+def _cond_pages(events: list[dict], today: date, sat: date, sun: date) -> list[dict]:
+    """Pages for what people search with a purpose: this weekend, free, indoors (rain), weekday evenings.
+
+    The address stays the same and only the list changes, so the page keeps what it has earned in search.
+    """
+    wk = f"{_fmt(sat)}・{_fmt(sun)}" if sat >= today else _fmt(sun)
+    rows = [
+        ("weekend/", "今週末", [e for e in events if _overlaps(e, max(sat, today), sun)],
+         "今週末のイベント｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ", f"今週末（{wk}）の首都圏イベント",
+         f"今度の週末（{wk}）に東京・神奈川・埼玉・千葉で開かれるイベントを{{n}}件まとめています。毎日更新しています。",
+         f"今週末（{wk}）に首都圏で開かれるイベント{{n}}件。スポーツ、グルメ、アート、体験など、土日の予定さがしに。毎日更新。"),
+        ("free/", "無料", [e for e in events if e["free"]],
+         "無料で参加できるイベント｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ", "無料で参加できる首都圏のイベント",
+         "東京・神奈川・埼玉・千葉で開かれる、参加費が無料のイベントを{n}件、日付順にまとめています。",
+         "参加費無料のイベント{n}件（東京・神奈川・埼玉・千葉）。お金をかけずに週末を楽しむ予定さがしに。毎日更新。"),
+        ("indoor/", "雨の日・屋内", [e for e in events if "indoor" in e["tags"]],
+         "雨の日でも行ける屋内イベント｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ", "雨の日でも行ける首都圏の屋内イベント",
+         "東京・神奈川・埼玉・千葉で、屋内で開かれるイベントを{n}件、日付順にまとめています。天気を気にせず予定を立てられます。",
+         "雨の日でも楽しめる屋内イベント{n}件（東京・神奈川・埼玉・千葉）。天気が悪い週末の予定さがしに。毎日更新。"),
+        ("night/", "平日夜", [e for e in events if "weekday_night" in e["tags"]],
+         "平日の夜に行けるイベント｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ", "仕事帰りに行ける平日夜の首都圏イベント",
+         "東京・神奈川・埼玉・千葉で、平日の夜（18時以降）に開かれるイベントを{n}件、日付順にまとめています。",
+         "仕事帰りに行ける平日夜のイベント{n}件（東京・神奈川・埼玉・千葉）。夜のワークショップ、ラン、交流会など。毎日更新。"),
+    ]
+    return [{"path": path, "cond": path.strip("/"), "crumb": crumb, "events": sub, "title": title, "h1": h1,
+             "lead": lead.format(n=len(sub)), "description": desc.format(n=len(sub))}
+            for path, crumb, sub, title, h1, lead, desc in rows]
+
+
 def _page_text(page: dict, today: date) -> None:
     """Facts written from this page's own events, so each landing page says something no other page says.
 
@@ -529,18 +575,18 @@ def _page_text(page: dict, today: date) -> None:
     if page["kind"] == "area":
         spread = Counter(e["category_label"] for e in sub).most_common(3)
         spread_txt = "ジャンル別では" + "、".join(f"{k}が{v}件" for k, v in spread)
-    elif page["kind"] in ("genre", "month", "season"):
+    elif page["kind"] in ("genre", "month", "season", "cond"):
         spread = Counter(e["area_label"] for e in sub if e["area_label"]).most_common(3)
         spread_txt = "エリア別では" + "、".join(f"{k}が{v}件" for k, v in spread)
     else:
         spread_txt = ""
-    place = {"genre": "首都圏", "month": "首都圏", "season": "首都圏"}.get(page["kind"], AREA_LABELS.get(page.get("area", ""), "首都圏"))
+    place = {"genre": "首都圏", "month": "首都圏", "season": "首都圏", "cond": "首都圏"}.get(page["kind"], AREA_LABELS.get(page.get("area", ""), "首都圏"))
     parts = []
     if kinds:
         parts.append("多いのは" + "、".join(f"{k}（{v}件）" for k, v in kinds) + "です。")
     if spread_txt:
         parts.append(spread_txt + "です。")
-    if page["kind"] != "month":
+    if page["kind"] != "month" and page.get("cond") != "weekend":  # the weekend page says it in its lead already
         parts.append(f"今度の週末（{_fmt(sat)}・{_fmt(sun)}）に{place}で開かれるのは{weekend}件" +
                      (f"、無料で参加できるのは{free}件です。" if free else "です。"))
     if ongoing and page["kind"] == "month":
@@ -554,7 +600,7 @@ def _page_text(page: dict, today: date) -> None:
         parts.append(f"次に始まるのは{_fmt(upcoming[0])}のイベントです。")
     page["text"] = "".join(parts)
     page["facts"] = [(label, v) for label, v in
-                     [("今度の週末", weekend), ("無料", free), ("開催中", ongoing)] if v] if page["kind"] != "month" else \
+                     [("今度の週末", weekend if page.get("cond") != "weekend" else 0), ("無料", free), ("開催中", ongoing)] if v] if page["kind"] != "month" else \
                     [(label, v) for label, v in [("無料", free), ("月初めから開催中", ongoing)] if v]
 
 
@@ -584,6 +630,7 @@ def _browse_links(pages: list[dict]) -> dict:
         "combo": [(p["h1"], p["path"], len(p["events"])) for p in pages if p["kind"] == "combo"],
         "month": [(p["h1"].replace("の首都圏イベント", ""), p["path"], len(p["events"])) for p in pages if p["kind"] == "month"],
         "season": [(p["h1"], p["path"], len(p["events"])) for p in pages if p["kind"] == "season"],
+        "cond": [(p["crumb"], p["path"], len(p["events"])) for p in pages if p["kind"] == "cond"],
     }
 
 
@@ -609,6 +656,17 @@ def _sitemap(pages: list[dict], site_url: str, today: date) -> str:
     urls = "".join(f"<url><loc>{site_url}{p['path']}</loc><lastmod>{today.isoformat()}</lastmod>"
                    f"<changefreq>daily</changefreq><priority>{'1.0' if not p['path'] else '0.7'}</priority></url>" for p in pages)
     return f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
+
+
+# About / privacy / ads: needed before joining ad networks (their reviews ask for them) and for the stealth-marketing rules
+INFO_PAGES = [
+    {"path": "about/", "info": "about", "title": "このサイトについて・お問い合わせ｜首都圏イベントまとめ", "h1": "このサイトについて",
+     "description": "首都圏イベントまとめの目的、イベント情報の集め方、運営者とお問い合わせについて。", "crumbs": [("トップ", ""), ("このサイトについて", "about/")]},
+    {"path": "privacy/", "info": "privacy", "title": "プライバシーポリシー｜首都圏イベントまとめ", "h1": "プライバシーポリシー",
+     "description": "首都圏イベントまとめのアクセス解析（Google アナリティクス）、Cookie、広告、免責事項について。", "crumbs": [("トップ", ""), ("プライバシーポリシー", "privacy/")]},
+    {"path": "ads/", "info": "ads", "title": "広告について｜首都圏イベントまとめ", "h1": "広告について",
+     "description": "首都圏イベントまとめに掲載する広告・アフィリエイトと、その表示のしかたについて。", "crumbs": [("トップ", ""), ("広告について", "ads/")]},
+]
 
 
 def _robots(site_url: str) -> str:
@@ -712,10 +770,16 @@ def build() -> Path:
         out.write_text(past_tpl.render(**common, page=page, base="../" * page["path"].count("/"),
                                        current_months=current_months, sources=sorted({e["source"] for e in events})),
                        encoding="utf-8")
-    (DIST / "sitemap.xml").write_text(_sitemap(pages, site["site_url"], today), encoding="utf-8")  # past months are not listed
+    info_tpl = env.get_template("info.html.j2")
+    for page in INFO_PAGES:
+        out = DIST / page["path"] / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(info_tpl.render(**common, page=page, base="../" * page["path"].count("/"), contact_url=site["contact_url"],
+                                       sources=sorted({e["source"] for e in events})), encoding="utf-8")
+    (DIST / "sitemap.xml").write_text(_sitemap(pages + INFO_PAGES, site["site_url"], today), encoding="utf-8")  # past months are not listed
     (DIST / "robots.txt").write_text(_robots(site["site_url"]), encoding="utf-8")
     if site["old_site_url"]:
-        _write_moved([p["path"] for p in pages] + [p["path"] for p in past], site["site_url"])
+        _write_moved([p["path"] for p in pages + past + INFO_PAGES], site["site_url"])
     print(f"{len(events)}件のイベントで生成しました: {DIST / 'index.html'}（ほかに検索用のページ {len(pages) - 1} ページ）")
     return DIST
 

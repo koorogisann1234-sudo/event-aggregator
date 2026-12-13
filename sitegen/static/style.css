@@ -469,5 +469,15 @@ a.ph-credit:hover { text-decoration: underline; }
 .bdg-walkin { background: #fff; color: #0b6b4c; border: 1px solid #0b8a5f; }
 
 /* Top page heading: one small line instead of a big hero (the events come first) */
-.top-h1 { margin: 0; font-family: var(--disp); font-weight: 700; font-size: 1.05rem; line-height: 1.5; color: var(--ink); }
-.top-h1-sub { font-weight: 500; font-size: .86rem; color: var(--dim); }
+.top-h1 { margin: 0 0 4px; font-family: var(--disp); font-weight: 800; font-size: 1.375rem; line-height: 1.35; letter-spacing: .01em; color: var(--ink); }
+.top-h1-sub { display: block; margin-top: 2px; font-weight: 500; font-size: .86rem; letter-spacing: 0; color: var(--dim); }
+
+/* Site information pages (about / privacy / ads) and their links in the footer */
+.info { max-width: 44em; padding-bottom: 40px; }
+.info h2 { margin: 28px 0 8px; font-family: var(--disp); font-weight: 700; font-size: 1.1rem; }
+.info p, .info li { color: var(--muted); line-height: 1.85; }
+.info ul { padding-left: 1.3em; }
+.info a { color: var(--accent); }
+.info-date { margin-top: 24px; font-size: .86rem; color: var(--dim); }
+.footer-links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 14px; padding: 0; }
+.footer-links a { color: var(--ink); font-size: .88rem; }

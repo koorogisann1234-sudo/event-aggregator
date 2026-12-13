@@ -66,7 +66,7 @@
       {% if page.facts %}<ul class="page-facts">{% for label, v in page.facts %}<li>{{ label }}<span class="n">{{ v }}</span></li>{% endfor %}</ul>{% endif %}
       {% else %}
       {# One small line, as on the big event sites: tells search engines and first-time visitors what this is, and leaves the screen to the events. #}
-      <h1 class="top-h1">首都圏の週末イベントまとめ<span class="top-h1-sub">（東京・神奈川・埼玉・千葉）</span></h1>
+      <h1 class="top-h1">首都圏の週末イベントまとめ<span class="top-h1-sub">東京・神奈川・埼玉・千葉</span></h1>
       {% endif %}
     </div>
 
@@ -310,10 +310,10 @@
 <button type="button" class="fab" id="toFilters" aria-label="絞り込み条件へ移動">{{ ic("search") }}<span>絞り込み</span><span class="fab-n" id="fabN" hidden></span></button>
 
 {# Browse links: every genre / area / month page, for visitors and for search engines #}
-<nav class="browse" aria-label="ジャンル・エリア・月から探す">
+<nav class="browse" aria-label="目的・ジャンル・エリア・月から探す">
   <div class="wrap narrow">
-    <h2 class="browse-h">ジャンル・エリア・月から探す</h2>
-    {% for title, key in [("季節の特集", "season"), ("ジャンル", "genre"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
+    <h2 class="browse-h">目的・ジャンル・エリア・月から探す</h2>
+    {% for title, key in [("目的・条件", "cond"), ("季節の特集", "season"), ("ジャンル", "genre"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
     {% if browse[key] %}
     <h3 class="browse-sub">{{ title }}</h3>
     <ul class="browse-list">
@@ -326,6 +326,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
+    {% include "_footer_links.html.j2" %}
     <p>掲載情報は各情報源（{{ sources|join('、') }}）から自動で集めたものです。日時・料金・開催の有無は変わることがあるので、お出かけ前に必ず公式ページで確認してください。</p>
     <p>写真は Unsplash のフリー素材を使ったイメージで、実際のイベントの様子ではありません。{% if photo_credits %}一部の施設は Wikimedia Commons の写真（過去の年の様子。トリミング・縮小しています）を使っています。{% endif %}</p>
     {% if photo_credits %}<details class="ph-credits"><summary>施設写真のクレジット（{{ photo_credits|length }}件）</summary><ul>
