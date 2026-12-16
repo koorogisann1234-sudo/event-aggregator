@@ -11,7 +11,7 @@
   {# About / privacy / ads: site information pages (needed for ad networks' reviews and the stealth-marketing rules). #}
   <title>{{ page.title }}</title>
   <meta name="description" content="{{ page.description }}">
-  <link rel="canonical" href="{{ site_url }}{{ page.path }}">
+  {% if page.info == "404" %}<meta name="robots" content="noindex">{% else %}<link rel="canonical" href="{{ site_url }}{{ page.path }}">{% endif %}
   {% if gsc %}<meta name="google-site-verification" content="{{ gsc }}">{% endif %}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +36,11 @@
     </ol></nav>
     <h1 class="hero-title is-sub">{{ page.h1 }}</h1>
 
-    {% if page.info == "about" %}
+    {% if page.info == "404" %}
+    <p>ページの住所が変わったか、掲載が終わった可能性があります。</p>
+    <p><a href="{{ base }}">トップでイベントを探す</a></p>
+
+    {% elif page.info == "about" %}
     <h2>目的</h2>
     <p>首都圏イベントまとめは、東京・神奈川・埼玉・千葉で開かれるスポーツ、グルメ、アート、体験などのイベントを集めて、日付順に一覧にしているサイトです。20代・30代の人が、週末や仕事帰りの予定を探しやすくすることを目的にしています。</p>
     <h2>情報の集め方</h2>

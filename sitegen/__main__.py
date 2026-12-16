@@ -528,20 +528,20 @@ def _cond_pages(events: list[dict], today: date, sat: date, sun: date) -> list[d
     rows = [
         ("weekend/", "今週末", [e for e in events if _overlaps(e, max(sat, today), sun)],
          "今週末のイベント｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ", f"今週末（{wk}）の首都圏イベント",
-         f"今度の週末（{wk}）に東京・神奈川・埼玉・千葉で開かれるイベントを{{n}}件まとめています。毎日更新しています。",
-         f"今週末（{wk}）に首都圏で開かれるイベント{{n}}件。スポーツ、グルメ、アート、体験など、土日の予定さがしに。毎日更新。"),
+         f"今度の週末（{wk}）に東京・神奈川・埼玉・千葉で開かれるイベントを{{n}}件まとめています。",
+         f"今週末（{wk}）に首都圏で開かれるイベント{{n}}件。スポーツ、グルメ、アート、体験など、土日の予定さがしに。"),
         ("free/", "無料", [e for e in events if e["free"]],
          "無料で参加できるイベント｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ", "無料で参加できる首都圏のイベント",
          "東京・神奈川・埼玉・千葉で開かれる、参加費が無料のイベントを{n}件、日付順にまとめています。",
-         "参加費無料のイベント{n}件（東京・神奈川・埼玉・千葉）。お金をかけずに週末を楽しむ予定さがしに。毎日更新。"),
+         "参加費無料のイベント{n}件（東京・神奈川・埼玉・千葉）。お金をかけずに週末を楽しむ予定さがしに。"),
         ("indoor/", "雨の日・屋内", [e for e in events if "indoor" in e["tags"]],
          "雨の日でも行ける屋内イベント｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ", "雨の日でも行ける首都圏の屋内イベント",
          "東京・神奈川・埼玉・千葉で、屋内で開かれるイベントを{n}件、日付順にまとめています。天気を気にせず予定を立てられます。",
-         "雨の日でも楽しめる屋内イベント{n}件（東京・神奈川・埼玉・千葉）。天気が悪い週末の予定さがしに。毎日更新。"),
+         "雨の日でも楽しめる屋内イベント{n}件（東京・神奈川・埼玉・千葉）。天気が悪い週末の予定さがしに。"),
         ("night/", "平日夜", [e for e in events if "weekday_night" in e["tags"]],
          "平日の夜に行けるイベント｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ", "仕事帰りに行ける平日夜の首都圏イベント",
-         "東京・神奈川・埼玉・千葉で、平日の夜（18時以降）に開かれるイベントを{n}件、日付順にまとめています。",
-         "仕事帰りに行ける平日夜のイベント{n}件（東京・神奈川・埼玉・千葉）。夜のワークショップ、ラン、交流会など。毎日更新。"),
+         "東京・神奈川・埼玉・千葉で、平日の夜（17時以降）に始まるイベントを{n}件、日付順にまとめています。",
+         "仕事帰りに行ける平日夜のイベント{n}件（東京・神奈川・埼玉・千葉）。夜のワークショップ、ラン、交流会など。"),
     ]
     return [{"path": path, "cond": path.strip("/"), "crumb": crumb, "events": sub, "title": title, "h1": h1,
              "lead": lead.format(n=len(sub)), "description": desc.format(n=len(sub))}
@@ -776,6 +776,11 @@ def build() -> Path:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(info_tpl.render(**common, page=page, base="../" * page["path"].count("/"), contact_url=site["contact_url"],
                                        sources=sorted({e["source"] for e in events})), encoding="utf-8")
+    # Without a 404.html, Cloudflare Pages answers every unknown address with the top page and status 200.
+    # It can be shown at any depth, so its links start from the root.
+    missing = {"path": "404.html", "info": "404", "title": "ページが見つかりません｜首都圏イベントまとめ", "h1": "ページが見つかりません",
+               "description": "お探しのページは見つかりませんでした。", "crumbs": [("トップ", ""), ("ページが見つかりません", "")]}
+    (DIST / "404.html").write_text(info_tpl.render(**common, page=missing, base="/", contact_url="", sources=[]), encoding="utf-8")
     (DIST / "sitemap.xml").write_text(_sitemap(pages + INFO_PAGES, site["site_url"], today), encoding="utf-8")  # past months are not listed
     (DIST / "robots.txt").write_text(_robots(site["site_url"]), encoding="utf-8")
     if site["old_site_url"]:
