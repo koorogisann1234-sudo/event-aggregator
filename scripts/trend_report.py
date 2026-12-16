@@ -180,8 +180,6 @@ def participation() -> list[dict]:
 
 
 def report(events: list[dict], n_heads: int, conf: dict) -> Path:
-    from extract.rules import off_target  # the site's own rules (kids, courses, ...) also apply here
-    events = [m for m in events if not off_target(m["name"] or "")]
     listed = listed_titles()
     for m in events:
         senders = {(a["outlet"], a["company"] or a["outlet"]) for a in m["articles"]}
@@ -234,6 +232,8 @@ def main() -> int:
     except GeminiError as e:
         print(f"! {e}", file=sys.stderr)
         return 1
+    from extract.rules import off_target  # the site's own rules (kids, courses, ...) also apply here
+    events = [m for m in events if not off_target(m["name"] or "")]
     path = report(events, len(heads), conf)
     print(f"\n{len(events)}件（未掲載 {sum(not e['listed'] for e in events)}件）: {path}")
     return 0
