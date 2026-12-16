@@ -333,6 +333,49 @@ def _experiences_for(page: dict, all_exp: list[dict]) -> list[dict]:
     return []
 
 
+GUIDE_MIN = 5  # a comparison with fewer places than this is not worth a page
+GUIDE_STALE_DAYS = 183  # places not checked for this long are left out of the table
+GUIDE_AREAS = [("tokyo", "東京"), ("kanagawa", "神奈川"), ("saitama", "埼玉"), ("chiba", "千葉")]
+
+
+def _guide_pages(events: list[dict], today: date) -> list[dict]:
+    """Comparison guides (config/guides.yaml): one page per guide at /guide/<id>/."""
+    try:
+        guides = (load_yaml("guides.yaml") or {}).get("guides") or []
+    except FileNotFoundError:
+        return []
+    out = []
+    for g in guides:
+        items = [x for x in g["items"] if (today - x["checked"]).days <= GUIDE_STALE_DAYS]
+        if len(items) < len(g["items"]):
+            print(f"ガイド「{g['name']}」: 確認から{GUIDE_STALE_DAYS}日を過ぎた{len(g['items']) - len(items)}件を外しました")
+        if len(items) < GUIDE_MIN:
+            print(f"ガイド「{g['name']}」: {GUIDE_MIN}件に足りないので、ページを作りません")
+            continue
+        ids = {x["id"] for x in items}
+        words = re.compile(g["event_words"])
+        subs = set(g.get("event_subs") or [])
+        exact = [e for e in events if words.search(e["title"])]
+        near = [e for e in events if e["subcategory"] in subs and e not in exact]
+        path = f"guide/{g['id']}/"
+        out.append({**g, "path": path, "kind": "guide", "events": (exact + near)[:6], "items": items,
+                    "areas": [(label, [x for x in items if x["area"] == a]) for a, label in GUIDE_AREAS],
+                    "picks": [p for p in g.get("picks") or [] if p["item"] in ids],
+                    "has_ads": any(x.get("booking") for x in items),
+                    "checked": min(x["checked"] for x in items),
+                    "crumbs": [("トップ", ""), (g["name"] + "を比べる", path)]})
+    return out
+
+
+def _guide_json_ld(page: dict, site_url: str) -> str:
+    """schema.org data for a guide: the places in the table, and the breadcrumbs."""
+    graph = [{"@type": "ItemList", "name": page["h1"], "numberOfItems": len(page["items"]), "itemListElement": [
+                 {"@type": "ListItem", "position": i, "name": x["name"], "url": f"{site_url}{page['path']}#{x['id']}"} for i, x in enumerate(page["items"], 1)]},
+             {"@type": "BreadcrumbList", "itemListElement": [
+                 {"@type": "ListItem", "position": i, "name": name, "item": site_url + path} for i, (name, path) in enumerate(page["crumbs"], 1)]}]
+    return json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/")
+
+
 def _season_now(today: date, ahead: int = 0) -> list[dict]:
     """Seasons in config/seasons.yaml whose months include this month (two can overlap, e.g. autumn leaves and winter lights).
 
@@ -711,7 +754,9 @@ def build() -> Path:
     site = _site_conf()
     experiences = _load_experiences()
     pages = _pages(events, genres, today, Counter(x.get("category") for x in experiences))
+    guides = _guide_pages(events, today)
     browse = _browse_links(pages)
+    browse["guide"] = [(g["name"] + "を比べる", g["path"], len(g["items"])) for g in guides]
     past = _past_month_pages(today)
     common = dict(
         today=today,
@@ -770,6 +815,12 @@ def build() -> Path:
         out.write_text(past_tpl.render(**common, page=page, base="../" * page["path"].count("/"),
                                        current_months=current_months, sources=sorted({e["source"] for e in events})),
                        encoding="utf-8")
+    guide_tpl = env.get_template("guide.html.j2")
+    for page in guides:
+        out = DIST / page["path"] / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(guide_tpl.render(**common, page=page, base="../" * page["path"].count("/"),
+                                        json_ld=_guide_json_ld(page, site["site_url"])), encoding="utf-8")
     info_tpl = env.get_template("info.html.j2")
     for page in INFO_PAGES:
         out = DIST / page["path"] / "index.html"
@@ -781,10 +832,10 @@ def build() -> Path:
     missing = {"path": "404.html", "info": "404", "title": "ページが見つかりません｜首都圏イベントまとめ", "h1": "ページが見つかりません",
                "description": "お探しのページは見つかりませんでした。", "crumbs": [("トップ", ""), ("ページが見つかりません", "")]}
     (DIST / "404.html").write_text(info_tpl.render(**common, page=missing, base="/", contact_url="", sources=[]), encoding="utf-8")
-    (DIST / "sitemap.xml").write_text(_sitemap(pages + INFO_PAGES, site["site_url"], today), encoding="utf-8")  # past months are not listed
+    (DIST / "sitemap.xml").write_text(_sitemap(pages + guides + INFO_PAGES, site["site_url"], today), encoding="utf-8")  # past months are not listed
     (DIST / "robots.txt").write_text(_robots(site["site_url"]), encoding="utf-8")
     if site["old_site_url"]:
-        _write_moved([p["path"] for p in pages + past + INFO_PAGES], site["site_url"])
+        _write_moved([p["path"] for p in pages + past + guides + INFO_PAGES], site["site_url"])
     print(f"{len(events)}件のイベントで生成しました: {DIST / 'index.html'}（ほかに検索用のページ {len(pages) - 1} ページ）")
     return DIST
 

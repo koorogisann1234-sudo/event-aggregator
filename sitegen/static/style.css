@@ -481,3 +481,58 @@ a.ph-credit:hover { text-decoration: underline; }
 .info-date { margin-top: 24px; font-size: .86rem; color: var(--dim); }
 .footer-links { list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 14px; padding: 0; }
 .footer-links a { color: var(--ink); font-size: .88rem; }
+
+/* ---- Comparison guides (/guide/...) ---- */
+.guide-link { margin: 14px 0 0; }
+.guide-link a { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 10px 16px; border: 1px solid var(--accent); border-radius: 8px; background: var(--panel); color: var(--accent); font-family: var(--disp); font-weight: 700; text-decoration: none; }
+.guide-link a:hover { background: #eaf0ff; }
+.guide-link-sub { color: var(--muted); font-family: "BIZ UDPGothic", sans-serif; font-weight: 400; font-size: .85rem; }
+.guide { padding-top: 24px; padding-bottom: 40px; }
+.guide-ad { margin: 0 0 10px; color: var(--muted); font-size: .86rem; }
+.guide a { color: var(--accent); }
+.guide-h { margin: 40px 0 10px; font-family: var(--disp); font-weight: 700; font-size: 1.3rem; }
+.guide-note { margin: 0 0 14px; max-width: 48em; color: var(--muted); font-size: .9rem; }
+.guide-picks { margin: 24px 0 0; max-width: 760px; border-top: 1px solid var(--line); }
+.guide-picks div { display: grid; grid-template-columns: 9em 1fr; gap: 4px 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.guide-picks dt { font-family: var(--disp); font-weight: 700; }
+.guide-picks dd { margin: 0; }
+.guide-picks dd a { font-weight: 700; }
+.guide-picks dd span { display: block; color: var(--muted); font-size: .92rem; }
+.guide-table { width: 100%; border-collapse: collapse; background: var(--panel); font-size: .88rem; line-height: 1.6; }
+.guide-table th, .guide-table td { padding: 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.guide-table thead th { color: var(--muted); font-size: .82rem; white-space: nowrap; }
+.guide-table .g-area th { padding: 8px 12px; background: var(--soft); font-family: var(--disp); font-size: .92rem; }
+.guide-table tbody th { width: 23%; font-size: .95rem; }
+.guide-table td:nth-child(4) { width: 19%; }
+.guide-table tr[id], .guide-more li { scroll-margin-top: 80px; }
+.guide-table tr:target { background: #eaf0ff; }
+.g-price { display: block; font-size: 1.05rem; white-space: nowrap; }
+.g-sub { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
+.g-line { display: block; }
+.g-ask, .g-none { color: var(--dim); }
+.guide-text { max-width: 44em; }
+.guide-more { list-style: none; margin: 0; padding: 0; }
+.guide-more li { padding: 16px 0; border-top: 1px solid var(--line); }
+.guide-more h3, .guide-q { margin: 0; font-family: var(--disp); font-weight: 700; font-size: 1.05rem; }
+.guide-q { margin-top: 20px; }
+.guide-text p { margin: 4px 0 0; }
+.guide-text .g-place { color: var(--muted); font-size: .86rem; }
+.g-links a { display: inline-block; margin-right: 20px; padding: 8px 0; font-weight: 700; }
+.guide-events { margin: 0; padding-left: 1.3em; }
+.guide-events li { margin: 8px 0; }
+.guide-events span { display: block; color: var(--muted); font-size: .86rem; }
+.guide-text .guide-note { margin-top: 28px; }
+@media (max-width: 960px) {
+  .guide-picks div { grid-template-columns: 1fr; }
+  .guide-table, .guide-table tbody, .guide-table tr, .guide-table th, .guide-table td { display: block; width: auto !important; }
+  .guide-table { background: none; }
+  .guide-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .guide-table th, .guide-table td { border: 0; padding: 0; }
+  .guide-table .g-area { margin: 20px 0 8px; }
+  .guide-table tr[id] { margin: 0 0 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+  .guide-table tr[id] th { margin-bottom: 8px; font-size: 1.05rem; }
+  .guide-table tr[id] td { display: grid; grid-template-columns: 7em 1fr; padding: 7px 0; border-top: 1px solid var(--rule); }
+  .guide-table tr[id] td::before { content: attr(data-l); grid-row: 1 / span 4; color: var(--muted); font-size: .82rem; }
+  .guide-table tr[id] td > * { grid-column: 2; }
+  .guide-table tr:target { background: #eaf0ff; }
+}

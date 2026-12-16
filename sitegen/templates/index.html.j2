@@ -63,6 +63,7 @@
       <p class="hero-meta"><span class="led" aria-hidden="true"></span>いま <strong>{{ events|length }}</strong> 件を掲載しています</p>
       <p class="hero-lead">{{ page.lead }}</p>
       {% if page.text %}<p class="page-text">{{ page.text }}</p>{% endif %}
+      {% if page.get("genre") == "experience" %}{% for name, path, n in browse["guide"] %}<p class="guide-link"><a href="{{ base }}{{ path }}">{{ name }}<span class="guide-link-sub">料金・駅・受け取りまでの日数を{{ n }}教室で</span></a></p>{% endfor %}{% endif %}
       {% if page.facts %}<ul class="page-facts">{% for label, v in page.facts %}<li>{{ label }}<span class="n">{{ v }}</span></li>{% endfor %}</ul>{% endif %}
       {% else %}
       {# One small line, as on the big event sites: tells search engines and first-time visitors what this is, and leaves the screen to the events. #}
@@ -313,7 +314,7 @@
 <nav class="browse" aria-label="目的・ジャンル・エリア・月から探す">
   <div class="wrap narrow">
     <h2 class="browse-h">目的・ジャンル・エリア・月から探す</h2>
-    {% for title, key in [("目的・条件", "cond"), ("季節の特集", "season"), ("ジャンル", "genre"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
+    {% for title, key in [("目的・条件", "cond"), ("季節の特集", "season"), ("ジャンル", "genre"), ("比べて選ぶ", "guide"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
     {% if browse[key] %}
     <h3 class="browse-sub">{{ title }}</h3>
     <ul class="browse-list">

@@ -52,7 +52,7 @@
 <nav class="browse" aria-label="目的・ジャンル・エリア・月から探す">
   <div class="wrap narrow">
     <h2 class="browse-h">目的・ジャンル・エリア・月から探す</h2>
-    {% for title, key in [("目的・条件", "cond"), ("季節の特集", "season"), ("ジャンル", "genre"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
+    {% for title, key in [("目的・条件", "cond"), ("季節の特集", "season"), ("ジャンル", "genre"), ("比べて選ぶ", "guide"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
     {% if browse[key] %}
     <h3 class="browse-sub">{{ title }}</h3>
     <ul class="browse-list">

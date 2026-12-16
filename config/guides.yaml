@@ -1,0 +1,221 @@
+# 「比べて選ぶガイド」のページ（sitegen が読む）。1つのガイドが /guide/<id>/ の1ページになる。計画は docs/guide-plan.md。
+#
+# 体験の棚（config/experiences.yaml）には出さない。ガイドの件数が多く、トップや体験ページの棚が埋まってしまうため。
+#
+# 守ること
+#   - 事実は教室の公式ページだけで確かめる。分からない項目は書かない（ページには「公式で確認」と出る）
+#   - 予約サイトの口コミ・説明文・写真は写さない。行っていないのに「行ってみた」と書かない
+#   - 並びは地域順。広告の有無で変えない
+#   - 月1回見直して checked を更新する。6か月たった教室は自動で表から外れ、5件を切るとページを作らない
+#
+# items の項目
+#   id / name / place   : ページ内リンク用の名前、公式の表記、場所
+#   area                : tokyo / kanagawa / saitama / chiba（表の区切り）
+#   station             : 最寄り駅と徒歩
+#   hand / wheel        : 手びねり / 電動ろくろ。price＝体験料、total＝焼成費まで入れた目安、time＝所要時間。やっていなければ項目ごと書かない
+#   fire                : 焼成費の扱い（込み、別料金と目安）
+#   evening / weekend / solo : 夜の回 / 土日 / 1人参加。公式に書いてあるときだけ
+#   pickup / ship       : 受け取りまでの日数 / 発送
+#   note                : 1〜2文の説明（自分の言葉で）
+#   url / booking       : 公式ページ / 予約サイトの広告リンク（提携してから。入れるとページ上部に広告の表示が出る）
+#   checked             : 公式ページで最後に確かめた日
+
+guides:
+  - id: pottery
+    name: 陶芸体験
+    h1: 東京・首都圏の陶芸体験を比べる
+    title: 陶芸体験を東京・首都圏で比較｜焼成費込みの料金・駅・夜の回・受け取り
+    description: 東京・神奈川・埼玉・千葉で1回から参加できる陶芸体験を、焼成費まで入れた料金の目安、手びねりと電動ろくろ、最寄り駅、夜の回、受け取りまでの日数で比べられます。
+    lead: 陶芸体験は、作品を焼く「焼成費」が別料金の教室があります。最後に払う金額の目安と、作品を受け取れる時期まで並べて比べられるようにしました。
+    event_words: 陶芸|ろくろ|(?<!ク)ロクロ|陶器|焼き物|やきもの
+    event_subs: [craft]
+    picks:
+      - label: 安く試すなら
+        item: nihonbashi
+        text: 手びねりが焼成費込みで3,500円と、この表の東京の教室では一番安め。1人でも参加でき、エプロンも借りられます。
+      - label: 電動ろくろなら
+        item: shiraku
+        text: 焼成費込みで4,100円と、この表の東京の教室では一番安め。受け取りも16日以降と早めです。
+      - label: 仕事帰りなら
+        item: tougeicom
+        text: 池袋駅のすぐそばで、平日は18時の回を18時30分開始に変えられます。
+    items:
+      - id: uzumako
+        name: うづまこ陶芸教室
+        place: 東京都港区芝
+        area: tokyo
+        station: 芝公園駅・三田駅から徒歩6分
+        hand: {price: "3,960円", total: "約4,960円〜", time: 1時間}
+        wheel: {price: "3,960円", total: "約4,960円〜", time: 1時間}
+        fire: 別料金。大きさで決まり、湯飲みで1,000円前後、ご飯茶碗で1,500円前後
+        evening: 18:00の回
+        weekend: あり
+        pickup: 約1か月〜1か月半
+        ship: 1,650円〜
+        note: 時間内に作った中から、焼きたい作品だけを選べます。焼く数が増えると焼成費も増えます。
+        url: https://www.uzumakotougei.com/taiken.html
+        checked: 2026-12-16
+      - id: nihonbashi
+        name: 日本橋陶芸倶楽部
+        place: 東京都中央区日本橋本町
+        area: tokyo
+        station: 新日本橋駅から徒歩2分、神田駅から徒歩5分
+        hand: {price: "3,500円", total: "3,500円", time: 2時間30分}
+        wheel: {price: "5,000円", total: "5,000円", time: 2時間30分}
+        fire: 込み
+        evening: 21:00まで
+        weekend: 土曜のみ
+        solo: true
+        pickup: 約3週間
+        ship: できる
+        note: 月〜土曜の13時から21時の間で、電話で日時を相談して決めます。削りと釉薬は教室が仕上げます。
+        url: https://www.nihonbashitougei.net/guide.html
+        checked: 2026-12-16
+      - id: yukobo
+        name: ゆう工房 東京青山教室・東京銀座教室
+        place: 東京都港区・中央区
+        area: tokyo
+        station: 青山一丁目駅から徒歩1分、新橋駅から徒歩5分
+        hand: {price: "4,160円", time: 90分}
+        wheel: {price: "5,780円", time: 60分}
+        fire: 材料費は込み。焼成費は公式で確認
+        evening: 19:00の回（曜日による）
+        weekend: あり
+        solo: true
+        pickup: 約1か月半
+        note: 青山と銀座の2か所で同じ体験を受けられます。どちらも月曜は休み。当日の予約は550円高くなります。
+        url: https://yukobo.co.jp/day_tougei.html
+        checked: 2026-12-16
+      - id: tougeicom
+        name: 陶芸.com 陶芸教室
+        place: 東京都豊島区西池袋
+        area: tokyo
+        station: 池袋駅西口すぐ
+        hand: {price: "3,630円", total: "3,630円", time: 約2時間}
+        wheel: {price: "6,050円", total: "6,050円", time: 約1時間30分}
+        fire: 込み（電動ろくろは1点分。追加は1点1,210円）
+        evening: 18:00の回（日祝は17:40）
+        weekend: 日曜のみ
+        pickup: 約1か月
+        note: 1回の定員が3〜4名（日曜は2名）の少人数制。水曜と土曜は休みです。体験は1人1回までで、エプロンを持参します。
+        url: https://www.tougei.com/potteryclass/trial.html
+        checked: 2026-12-16
+      - id: sakai
+        name: サカイ工房
+        place: 東京都北区西ヶ原
+        area: tokyo
+        station: 西ヶ原駅から徒歩1分
+        hand: {price: "4,000円", total: "4,000円", time: 120分}
+        wheel: {price: "3,500円", total: "約4,500円〜", time: 90分}
+        fire: 手びねりは込み。電動ろくろは別料金で、湯のみ1点1,000円前後
+        weekend: 土曜のみ
+        solo: true
+        pickup: 約1〜2か月
+        ship: 着払い
+        note: 電動ろくろは1人1台で、時間内は土を使い放題。焼かずにろくろだけ体験することもできます。開くのは木・金・土曜です。
+        url: https://sakaikobo.net/trial-course.php
+        checked: 2026-12-16
+      - id: shiraku
+        name: 陶芸教室 師楽
+        place: 東京都町田市
+        area: tokyo
+        station: 小田急線町田駅から徒歩約11分
+        hand: {price: "3,800円", total: "3,800円", time: 110分}
+        wheel: {price: "4,100円", total: "4,100円", time: 110分}
+        fire: 込み
+        weekend: あり
+        solo: true
+        pickup: 16日以降
+        ship: 別料金
+        note: 芹ヶ谷公園のそばの教室。月曜は休みです。受け取りに行く場合は、体験から35日までの間に行きます。
+        url: https://www.sirak.jp/rokuro/
+        checked: 2026-12-16
+      - id: darun
+        name: ダルン陶芸教室
+        place: 横浜市（山手）
+        area: kanagawa
+        station: JR山手駅から徒歩3分
+        hand: {price: "3,960円", total: "約4,960円〜", time: 約1時間}
+        wheel: {price: "3,960円", total: "約4,960円〜", time: 約1時間}
+        fire: 別料金。大きさで決まり、湯飲みで1,000円前後、ご飯茶碗で1,500円前後
+        evening: 18:00の回
+        weekend: あり
+        pickup: 約1か月〜1か月半
+        ship: 1,650円〜
+        note: 東京のうづまこ陶芸教室の横浜店で、料金の仕組みも同じです。作った中から焼きたい作品を選びます。
+        url: https://darun-pottery.com/taiken/
+        checked: 2026-12-16
+      - id: agetsu
+        name: 陶房 agetsu
+        place: 横浜市都筑区
+        area: kanagawa
+        station: センター北駅から徒歩約1分
+        hand: {price: "3,500円〜", time: 75分}
+        wheel: {price: "5,800円〜", time: 75分}
+        fire: 材料費は込み。焼成費は公式で確認
+        evening: 火曜の19:15の回
+        weekend: 日曜のみ
+        note: 駅のすぐそばで、火曜だけ夜の回があります。月・木・土曜と、毎月29日以降は休みです。
+        url: http://tougei-yokohama.com/letstry.html
+        checked: 2026-12-16
+      - id: yokohama
+        name: 横浜市陶芸センター
+        place: 横浜市中区（本牧市民公園内）
+        area: kanagawa
+        station: 根岸駅からバス
+        hand: {price: "3,000円", total: "3,000円", time: 2時間}
+        wheel: {price: "3,000円", total: "3,000円", time: 2時間}
+        fire: 込み
+        weekend: 土曜・祝日の決まった日だけ
+        note: 料金はこの表で一番安いものの、開かれる日は年に数回です。次は2027年2月11日と3月22日で、それぞれ約1か月前から電話で受け付けます。
+        url: https://www.yokohamasitougeicenter.com/course/index.html
+        checked: 2026-12-16
+      - id: warabi
+        name: 陶芸文化振興財団 わらび陶芸教室
+        place: 埼玉県蕨市
+        area: saitama
+        station: 蕨駅から徒歩5分
+        hand: {price: "3,500円", total: "3,500円", time: 約1〜2時間}
+        wheel: {price: "4,500円", total: "4,500円", time: 約1〜2時間}
+        fire: 込み
+        weekend: あり
+        solo: true
+        ship: 別料金
+        note: 10時30分と13時の回があります。同じ料金の体験を、さいたま市の宮原教室と岩槻教室でも受けられます。
+        url: http://www.tougeizaidan.org/kyoshitsu/kyoshitsu-annai.html
+        checked: 2026-12-16
+      - id: kattago
+        name: 苅田郷
+        place: 千葉市緑区
+        area: chiba
+        station: おゆみ野駅から徒歩8分
+        hand: {price: "3,300円", total: "3,300円", time: 約2時間}
+        wheel: {price: "4,950円", total: "4,950円", time: 約2時間}
+        fire: 別料金の案内なし（取っ手は1個200円）
+        weekend: あり（ろくろは日曜のみ）
+        pickup: 約2か月
+        ship: 着払い
+        note: 仕上げの色は8色から選べます。エプロンを持参します。木曜と第1・3・5金曜は休みです。
+        url: https://www.kattago-tougei.com/%E9%99%B6%E8%8A%B8%E4%BD%93%E9%A8%93/
+        checked: 2026-12-16
+      - id: kuma
+        name: クマの陶芸教室
+        place: 千葉県袖ケ浦市
+        area: chiba
+        station: 袖ケ浦駅から徒歩5分
+        wheel: {price: "3,800円", total: "3,800円"}
+        fire: 1個分は込み。2個目から追加料金
+        pickup: 45〜60日
+        ship: 2個で1,000円
+        note: 電動ろくろで3〜5個作り、その中から1個を焼いてもらえます。板状の土で作るマグカップ（3,200円）もあります。
+        url: https://kyousitu.net/taiken.html
+        checked: 2026-12-16
+    tips:
+      - q: 手びねりと電動ろくろ、どちらを選ぶ？
+        a: 手びねりは、ひも状や玉にした土を手で形にしていく方法です。形を自由に決めやすく、料金は安めです。電動ろくろは、回る土に手を添えて形を作ります。湯のみや茶碗のような丸い器向きで、料金は高めの教室が多くなります。
+      - q: 服装と持ち物は？
+        a: 土がはねるので、汚れてもよい服がおすすめです。エプロンは貸してくれる教室と、持参する教室があります。
+      - q: 爪やネイルは？
+        a: 長い爪は土に当たって作業しにくくなります。電動ろくろは特に影響が大きく、短く切るよう案内している教室があります。付け爪は外れることもあるので、先に教室へ相談してください。
+      - q: その日に持って帰れる？
+        a: 持って帰れません。乾かして焼く時間がかかるため、受け取り時期を案内している教室では、早くて16日後、長いと2か月ほどかかります。贈り物にするときは、日にちに余裕を持って予約してください。

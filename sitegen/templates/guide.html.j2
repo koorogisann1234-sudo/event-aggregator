@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="{{ base }}static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{{ base }}static/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ base }}static/app-icon-192.png">
+  {# A comparison guide (config/guides.yaml). Facts come from official pages; anything not stated there reads 公式で確認. #}
+  <title>{{ page.title }}</title>
+  <meta name="description" content="{{ page.description }}">
+  <link rel="canonical" href="{{ site_url }}{{ page.path }}">
+  <script type="application/ld+json">{{ json_ld|safe }}</script>
+  {% if gsc %}<meta name="google-site-verification" content="{{ gsc }}">{% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="{{ base }}static/style.css?v={{ build_id }}">
+  {% if ga4 %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga4 }}"></script>
+  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "{{ ga4 }}");</script>
+  {% endif %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ base }}"><span class="brand-mark" aria-hidden="true"></span>首都圏イベントまとめ</a>
+  <p class="updated">{{ built_at }} 更新</p>
+</header>
+
+{% macro ask() %}<span class="g-ask">公式で確認</span>{% endmacro %}
+{% macro way(w) %}{% if w %}<strong class="g-price">{{ w.total or w.price }}</strong>{% if w.total and w.total != w.price %}<span class="g-sub">体験{{ w.price }}＋焼成費</span>{% elif not w.total %}<span class="g-sub">焼成費は公式で確認</span>{% endif %}{% if w.time %}<span class="g-sub">{{ w.time }}</span>{% endif %}{% else %}<span class="g-none">なし</span>{% endif %}{% endmacro %}
+<main class="wrap guide">
+  <div class="guide-intro">
+    <nav class="crumbs" aria-label="パンくずリスト"><ol>
+      {% for name, path in page.crumbs %}<li>{% if not loop.last %}<a href="{{ base }}{{ path }}">{{ name }}</a>{% else %}<span aria-current="page">{{ name }}</span>{% endif %}</li>{% endfor %}
+    </ol></nav>
+    {% if page.has_ads %}<p class="guide-ad">このページには広告（アフィリエイト）を含みます。</p>{% endif %}
+    <h1 class="hero-title is-sub">{{ page.h1 }}</h1>
+    <p class="hero-lead">{{ page.lead }}</p>
+  </div>
+
+  <dl class="guide-picks">
+    {% for p in page.picks %}{% for x in page["items"] if x.id == p.item %}
+    <div><dt>{{ p.label }}</dt><dd><a href="#{{ x.id }}">{{ x.name }}</a><span>{{ p.text }}</span></dd></div>
+    {% endfor %}{% endfor %}
+  </dl>
+
+  <h2 class="guide-h">{{ page["items"]|length }}教室の比較表</h2>
+  <p class="guide-note">金額は1人分の税込みで、焼成費（作品を焼く料金）まで入れた目安です。各教室の公式ページで確かめた内容です（確認日：{{ page.checked.year }}年{{ page.checked.month }}月{{ page.checked.day }}日）。</p>
+  {# Explicit table roles: the phone layout changes display to block, which would otherwise drop the table semantics. #}
+  <table class="guide-table" role="table">
+    <thead role="rowgroup"><tr role="row">{% for h in ["教室と最寄り駅", "手びねり", "電動ろくろ", "焼成費", "夜・土日・1人", "受け取り"] %}<th scope="col" role="columnheader">{{ h }}</th>{% endfor %}</tr></thead>
+    {% for label, items in page.areas if items %}
+    <tbody role="rowgroup">
+      <tr class="g-area" role="row"><th colspan="6" scope="rowgroup" role="rowheader">{{ label }}</th></tr>
+      {% for x in items %}
+      <tr id="{{ x.id }}" role="row">
+        <th scope="row" role="rowheader"><a href="#{{ x.id }}-more">{{ x.name }}</a><span class="g-sub">{{ x.station }}</span></th>
+        <td role="cell" data-l="手びねり">{{ way(x.hand) }}</td>
+        <td role="cell" data-l="電動ろくろ">{{ way(x.wheel) }}</td>
+        <td role="cell" data-l="焼成費">{{ x.fire }}</td>
+        <td role="cell" data-l="夜・土日・1人"><span class="g-line">夜：{% if x.evening %}{{ x.evening }}{% else %}{{ ask() }}{% endif %}</span><span class="g-line">土日：{% if x.weekend %}{{ x.weekend }}{% else %}{{ ask() }}{% endif %}</span><span class="g-line">1人：{% if x.solo %}参加できる{% else %}{{ ask() }}{% endif %}</span></td>
+        <td role="cell" data-l="受け取り"><span class="g-line">{% if x.pickup %}{{ x.pickup }}{% else %}{{ ask() }}{% endif %}</span><span class="g-line">発送：{% if x.ship %}{{ x.ship }}{% else %}{{ ask() }}{% endif %}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+
+  <div class="guide-text">
+    <h2 class="guide-h">教室ごとの特徴</h2>
+    <ul class="guide-more">
+      {% for x in page["items"] %}
+      <li id="{{ x.id }}-more">
+        <h3>{{ x.name }}</h3>
+        <p class="g-place">{{ x.place }}</p>
+        <p>{{ x.note }}</p>
+        <p class="g-links"><a href="{{ x.url }}" target="_blank" rel="noopener">公式サイトを見る</a>{% if x.booking %}<a href="{{ x.booking }}" target="_blank" rel="nofollow sponsored noopener">空き状況を見る（PR）</a>{% endif %}</p>
+      </li>
+      {% endfor %}
+    </ul>
+
+    <h2 class="guide-h">初めての人が迷いやすいこと</h2>
+    {% for t in page.tips %}
+    <h3 class="guide-q">{{ t.q }}</h3>
+    <p>{{ t.a }}</p>
+    {% endfor %}
+
+    {% if page.events %}
+    <h2 class="guide-h">これから開かれる、ものづくりのイベント</h2>
+    <ul class="guide-events">
+      {% for e in page.events %}<li><a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a><span>{{ e.date_label }}{% if e.area_label %}、{{ e.area_label }}{% endif %}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+    <p class="guide-note">料金や受付は変わることがあります。予約の前に、公式サイトで最新の内容を確かめてください。</p>
+  </div>
+</main>
+
+<nav class="browse" aria-label="目的・ジャンル・エリア・月から探す">
+  <div class="wrap narrow">
+    <h2 class="browse-h">目的・ジャンル・エリア・月から探す</h2>
+    {% for title, key in [("目的・条件", "cond"), ("季節の特集", "season"), ("ジャンル", "genre"), ("比べて選ぶ", "guide"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
+    {% if browse[key] %}
+    <h3 class="browse-sub">{{ title }}</h3>
+    <ul class="browse-list">
+      {% for name, path, n in browse[key] %}<li><a href="{{ base }}{{ path }}"{% if path == page.path %} aria-current="page"{% endif %}>{{ name }}<span class="n">{{ n }}</span></a></li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% endfor %}
+  </div>
+</nav>
+
+<footer class="site-footer">
+  <div class="wrap">
+    {% include "_footer_links.html.j2" %}
+  </div>
+</footer>
+</body>
+</html>
