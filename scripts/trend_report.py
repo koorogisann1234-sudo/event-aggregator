@@ -121,23 +121,34 @@ def recent(conf: dict) -> list[dict]:
     return out
 
 
-def extract(heads: list[dict], conf: dict) -> list[dict]:
-    """Ask Gemini which headlines are about which event, batch by batch; merge the same event across batches."""
+def extract(heads: list[dict], conf: dict) -> tuple[list[dict], int]:
+    """Ask Gemini which headlines are about which event, batch by batch; merge the same event across batches.
+
+    A batch whose answer cannot be read is asked once more. Also returns how many headlines were still left out.
+    """
     today = datetime.now(JST).date().isoformat()
     size, wait = conf.get("batch_size", 150), conf.get("seconds_between_calls", 6)
     merged: dict[str, dict] = {}
+    missed = 0
     for b in range(0, len(heads), size):
         batch = heads[b:b + size]
         lines = "\n".join(f"{i}. {h['title']}｜{h['summary'][:60]}" for i, h in enumerate(batch))
         if b:
             time.sleep(wait)
-        try:
-            res = generate(PROMPT.format(today=today, lines=lines), conf["model"])
-            events = parse_json(res["text"])
-        except (GeminiError, json.JSONDecodeError) as e:
-            print(f"  ! {b}〜: {e}", file=sys.stderr)
-            if "GEMINI_API_KEY" in str(e) or ("HTTP 4" in str(e) and "429" not in str(e)):
-                raise  # no key / bad request: stop instead of writing an empty report
+        events = None
+        for attempt in range(2):
+            if attempt:
+                time.sleep(wait)
+            try:
+                res = generate(PROMPT.format(today=today, lines=lines), conf["model"])
+                events = parse_json(res["text"])
+                break
+            except (GeminiError, json.JSONDecodeError) as e:
+                print(f"  ! {b + 1}〜（{attempt + 1}回目）: {e}", file=sys.stderr)
+                if "GEMINI_API_KEY" in str(e) or ("HTTP 4" in str(e) and "429" not in str(e)):
+                    raise  # no key / bad request: stop instead of writing an empty report
+        if events is None:
+            missed += len(batch)
             continue
         print(f"  見出し {b + 1}〜{b + len(batch)}: イベント {len(events)}件", flush=True)
         for ev in events if isinstance(events, list) else []:
@@ -150,7 +161,7 @@ def extract(heads: list[dict], conf: dict) -> list[dict]:
             for x in ("venue", "prefecture", "start", "end"):
                 m[x] = m[x] or ev.get(x)
             m["articles"] += [batch[i] for i in ids]
-    return list(merged.values())
+    return list(merged.values()), missed
 
 
 def listed_titles() -> list[str]:
@@ -179,7 +190,7 @@ def participation() -> list[dict]:
     return sorted(rows, key=lambda x: -x["score"])
 
 
-def report(events: list[dict], n_heads: int, conf: dict) -> Path:
+def report(events: list[dict], n_heads: int, conf: dict, missed: int = 0) -> Path:
     listed = listed_titles()
     for m in events:
         senders = {(a["outlet"], a["company"] or a["outlet"]) for a in m["articles"]}
@@ -191,11 +202,12 @@ def report(events: list[dict], n_heads: int, conf: dict) -> Path:
     events.sort(key=lambda r: (-r["score"], r["name"] or ""))
     part = participation()
     stamp = datetime.now(JST).date().isoformat()
-    (OUT / f"{stamp}.json").write_text(json.dumps({"model": conf["model"], "headlines": n_heads, "events": events,
+    (OUT / f"{stamp}.json").write_text(json.dumps({"model": conf["model"], "headlines": n_heads, "missed": missed, "events": events,
                                                    "participation": part}, ensure_ascii=False, indent=2))
     lines = [f"# 話題のイベント {stamp}", "",
              f"直近{conf.get('window_days', 30)}日の見出し {n_heads}本（絞り込み後）を Gemini（{conf['model']}・検索なし）で分類。",
              "話題度 = 記事を出した会社・媒体の数 + 0.5 ×（記事の本数 − 1）", "",
+             *([f"**注意：Gemini の答えを読み取れず、見出し {missed}本分が抜けています。**", ""] if missed else []),
              "| 話題度 | イベント | 会場 | 期間 | 会社・媒体 | 記事 | 掲載済み | 記事の例 |",
              "|---|---|---|---|---|---|---|---|"]
     for r in events:
@@ -228,14 +240,16 @@ def main() -> int:
     if not heads:
         return 0
     try:
-        events = extract(heads, conf)
+        events, missed = extract(heads, conf)
     except GeminiError as e:
         print(f"! {e}", file=sys.stderr)
         return 1
     from extract.rules import off_target  # the site's own rules (kids, courses, ...) also apply here
     events = [m for m in events if not off_target(m["name"] or "")]
-    path = report(events, len(heads), conf)
+    path = report(events, len(heads), conf, missed)
     print(f"\n{len(events)}件（未掲載 {sum(not e['listed'] for e in events)}件）: {path}")
+    if missed:
+        print(f"! 見出し {missed}本分は読み取れず、抜けています")
     return 0
 
 
