@@ -2,7 +2,7 @@ name: update
 
 on:
   schedule:
-    - cron: "0 21 */3 * *"   # 06:00 JST every 3 days (day-of-month 1, 4, 7, ... in UTC)
+    - cron: "0 21 * * *"   # 06:00 JST every day (so /weekend/ never shows a past weekend)
   workflow_dispatch:          # run by hand from the Actions tab
 
 permissions:

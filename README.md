@@ -7,7 +7,7 @@
 
 ## 自動更新（GitHub Actions）
 
-`.github/workflows/update.yml` が3日ごとの朝6時（日本時間）に動き、次を行う。手動実行は Actions タブの「update」→「Run workflow」。
+`.github/workflows/update.yml` が毎日朝6時（日本時間）に動き、次を行う。手動実行は Actions タブの「update」→「Run workflow」。
 
 1. 収集 → ルールで判定（AI なし）→ 対象外の除外 → 説明文の削除 → サイト生成（`scripts/run_pipeline.sh`）
 2. `data/events.db` をコミット

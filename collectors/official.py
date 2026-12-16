@@ -76,7 +76,7 @@ J_STADIUMS = [
     ("フクダ電子アリーナ", "chiba", "千葉県千葉市中央区川崎町1-20"),
     ("柏", "chiba", "千葉県柏市日立台1-2-50"),
 ]
-J_SCHEDULE = "https://www.jleague.jp/match/"  # the current week; the site runs every 3 days, so weeks are covered
+J_SCHEDULE = "https://www.jleague.jp/match/"  # the current week; the site runs every day, so weeks are covered
 
 
 def _j_stadium(name: str) -> tuple[str, str] | None:
