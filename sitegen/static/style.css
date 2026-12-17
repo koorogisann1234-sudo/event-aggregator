@@ -536,3 +536,14 @@ a.ph-credit:hover { text-decoration: underline; }
   .guide-table tr[id] td > * { grid-column: 2; }
   .guide-table tr:target { background: #eaf0ff; }
 }
+
+/* Ask your own AI about the listed events */
+.ask-ai { margin: 0 0 18px; padding: 14px 16px; background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; }
+.ask-ai-h { margin: 0 0 10px; font-family: var(--disp); font-weight: 700; font-size: .95rem; color: var(--ink); }
+.ask-ai-btns { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.ask-ai-btn { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--panel); color: var(--ink); font-family: inherit; font-size: .88rem; text-decoration: none; cursor: pointer; }
+.ask-ai-btn:hover { border-color: #9aa3b0; }
+.ask-ai-note { margin: 10px 0 0; font-size: .82rem; line-height: 1.6; color: var(--muted); }
+.ask-ai-small { margin: 2px 0 0; font-size: .75rem; line-height: 1.6; color: var(--dim); }
+@media (min-width: 601px) { .ask-ai-btns { grid-template-columns: repeat(4, 1fr); } }

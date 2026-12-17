@@ -228,6 +228,16 @@
         </div>
         <p class="list-count" id="listCount" aria-live="polite"></p>
       </div>
+      {# Ask your own AI about the listed events: app.js copies the text, the link opens the service. Names only, no logos (the brand rules ask for permission). #}
+      <section class="ask-ai" id="askAi" aria-labelledby="askAiH" hidden>
+        <h2 class="ask-ai-h" id="askAiH">表示中のイベントをAIに相談</h2>
+        <div class="ask-ai-btns">
+          {% for id, label, url in [("chatgpt", "ChatGPT", "https://chatgpt.com/"), ("claude", "Claude", "https://claude.ai/new"), ("gemini", "Gemini", "https://gemini.google.com/app")] %}<a class="ask-ai-btn" data-ai="{{ id }}" href="{{ url }}" target="_blank" rel="noopener">{{ label }}を開く</a>{% endfor %}
+          <button type="button" class="ask-ai-btn" data-ai="copy">文章だけコピー</button>
+        </div>
+        <p class="ask-ai-note" id="askAiNote" role="status">押すと相談文をコピーします。開いた画面に貼り付けてください。</p>
+        <p class="ask-ai-small">各サービスとは提携していません。AIの回答は間違うことがあるので、お出かけ前に公式ページで確認してください。</p>
+      </section>
       {% if experiences %}
       <section class="exp-results" id="expResults" aria-label="いつでも行ける体験" hidden{% if page.get('genre') == 'experience' %} data-always{% endif %}>
         <h2 class="exp-results-h">いつでも行ける体験<span class="exp-results-n" id="expN"></span><span class="side-sub">予約していつでも行ける・大人向け</span></h2>
@@ -255,7 +265,7 @@
         <li class="day-head" data-group="{{ e.group }}"><h2>{{ e.group_label }}</h2></li>
         {% endif %}
         <li class="card cat-{{ e.category }}" data-group="{{ e.group }}"
-            data-start="{{ e.start }}" data-end="{{ e.end }}" data-ranges="{{ e.ranges|join(' ') }}" data-cat="{{ e.category }}" data-sub="{{ e.subcategory }}" data-area="{{ e.area }}" data-venue="{{ e.venue|trim }}"
+            data-start="{{ e.start }}" data-end="{{ e.end }}" data-ranges="{{ e.ranges|join(' ') }}" data-cat="{{ e.category }}" data-sub="{{ e.subcategory }}" data-area="{{ e.area }}" data-venue="{{ e.venue|trim }}" data-source="{{ e.source }}"
             data-tags="{{ e.tags|join(' ') }}{% if e.free %} free{% endif %}{% if e.paid and not e.free %} paid{% endif %}"
             data-text="{{ (e.title ~ ' ' ~ e.venue ~ ' ' ~ e.subcategory_label ~ ' ' ~ e.summary)|lower }}">
           <div class="when-col">

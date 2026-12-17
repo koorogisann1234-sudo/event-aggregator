@@ -128,6 +128,71 @@
     dw.textContent = `（${WD[new Date(day + "T00:00:00").getDay()]}）`;
   }
 
+  // Ask your own AI: copies the first listed events with a request, then the link opens the service.
+  const ASK_MAX = 20;
+  const ASK_SKIP = new Set(["Peatix"]);  // its terms do not allow handing the listed information on to others
+  const askBox = document.getElementById("askAi");
+  const askNote = document.getElementById("askAiNote");
+  const askNote0 = askNote.textContent;
+  const askCards = () => Array.from(list.querySelectorAll(".card")).filter((el) => !el.hidden && !ASK_SKIP.has(el.dataset.source)).slice(0, ASK_MAX);
+  function askReset() {
+    askBox.hidden = !askCards().length;
+    askNote.textContent = askNote0;
+  }
+  function askText(picked) {
+    const flat = (n) => (n ? n.textContent.replace(/\s+/g, " ").trim() : "");
+    const rows = picked.map((el, i) => {
+      const a = el.querySelector(".title a");
+      const facts = Array.from(el.querySelectorAll(".facts span")).map(flat);
+      const hm = flat(el.querySelector(".when-col .hm"));
+      const when = [flat(el.querySelector(".md")) + flat(el.querySelector(".dow")), facts.some((f) => f.includes(hm)) ? "" : hm, flat(el.querySelector(".when-col .sub"))].filter(Boolean).join(" ");
+      const info = [when, flat(el.querySelector(".area")), flat(el.querySelector(".genre")), ...facts, el.querySelector(".bdg-free") ? "無料" : ""].filter(Boolean);
+      return `${i + 1}. ${flat(a)}\n${[...new Set(info)].join("／")}\n${a.href}`;
+    });
+    return `下のイベント一覧から、私に合うものを3つ選んでください。\n` +
+      `先に、行ける日・場所・予算・誰と行くか・好みを、まとめて1回だけ質問してください。\n` +
+      `一覧にないイベントは挙げず、選んだ理由とリンクも付けてください。\n\n` +
+      `【イベント一覧】${iso(today)}時点\n${rows.join("\n\n")}\n\n` +
+      `出典：首都圏イベントまとめ ${document.querySelector('link[rel="canonical"]').href}`;
+  }
+  // Synchronous on purpose: the new tab takes the focus right after the click, and the async clipboard API then refuses.
+  function copyNow(text) {
+    const t = document.createElement("textarea");
+    t.value = text;
+    t.readOnly = true;
+    t.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+    document.body.appendChild(t);
+    t.select();
+    t.setSelectionRange(0, text.length);
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { /* reported below */ }
+    t.remove();
+    return ok;
+  }
+  // ChatGPT fills its box from ?q= (checked 2026-12-17; Gemini does not). Undocumented, so the text is copied as well.
+  // Fewer events if needed: very long addresses are refused.
+  const ASK_URL_MAX = 6000;
+  function askUrl(base, picked) {
+    for (let n = picked.length; n > 0; n--) {
+      const url = `${base}?q=${encodeURIComponent(askText(picked.slice(0, n)))}`;
+      if (url.length <= ASK_URL_MAX) return { url, n };
+    }
+    return { url: base, n: 0 };
+  }
+  askBox.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-ai]");
+    if (!b) return;
+    const picked = askCards();
+    const filled = b.dataset.ai === "chatgpt" ? askUrl("https://chatgpt.com/", picked) : null;
+    if (filled) b.href = filled.url;
+    const ok = copyNow(askText(picked));
+    b.focus({ preventScroll: true });
+    askNote.textContent = !ok ? "コピーできませんでした。ブラウザの設定を確認してください。"
+      : `${picked.length}件の相談文をコピーしました。${b.dataset.ai === "copy" ? "使いたいAIに貼り付けてください。"
+        : filled && filled.n ? `開いた画面には${filled.n < picked.length ? `先頭の${filled.n}件が` : "同じ文章が"}入ります。入っていないときは貼り付けてください。` : "開いた画面に貼り付けてください。"}`;
+    if (typeof window.gtag === "function") window.gtag("event", "ask_ai", { ai_service: b.dataset.ai, copied: ok });
+  });
+
   function render() {
     list.querySelectorAll(".dyn-head, .same-more").forEach((n) => n.remove());
     const byPeriod = state.when !== "all";
@@ -189,6 +254,7 @@
     if (expBox) { expBox.hidden = !nExp; document.getElementById("expN").textContent = `${nExp}件`; }
     const all = total + nExp;
     listCount.textContent = total ? `全${total}件中 1〜${shown}件` : "";
+    askReset();
     countEl.textContent = !nExp ? `${total}件のイベント`
       : total ? `${total}件のイベント・いつでも行ける体験${nExp}件` : `いつでも行ける体験${nExp}件`;
     sheetApply.textContent = all ? `${all}件を見る` : "条件に合うイベントがありません";
