@@ -516,6 +516,8 @@ a.ph-credit:hover { text-decoration: underline; }
 .guide-more h3, .guide-q { margin: 0; font-family: var(--disp); font-weight: 700; font-size: 1.05rem; }
 .guide-q { margin-top: 20px; }
 .guide-text p { margin: 4px 0 0; }
+.guide-voice { margin-top: 32px; padding: 4px 18px 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.guide-voice .guide-h { margin-top: 12px; }
 .guide-text .g-place { color: var(--muted); font-size: .86rem; }
 .g-links a { display: inline-block; margin-right: 20px; padding: 8px 0; font-weight: 700; }
 .guide-events { margin: 0; padding-left: 1.3em; }

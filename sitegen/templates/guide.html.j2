@@ -48,9 +48,27 @@
     {% endfor %}{% endfor %}
   </dl>
 
-  <h2 class="guide-h">{{ page["items"]|length }}教室の比較表</h2>
-  <p class="guide-note">金額は1人分の税込みで、焼成費（作品を焼く料金）まで入れた目安です。各教室の公式ページで確かめた内容です（確認日：{{ page.checked.year }}年{{ page.checked.month }}月{{ page.checked.day }}日）。</p>
+  <h2 class="guide-h">{% if page.unit %}{{ page.unit }}{{ page["items"]|length }}か所{% else %}{{ page["items"]|length }}教室{% endif %}の比較表</h2>
+  <p class="guide-note">{{ page.table_note or "金額は1人分の税込みで、焼成費（作品を焼く料金）まで入れた目安です。" }}各{{ page.unit or "教室" }}の公式ページで確かめた内容です（確認日：{{ page.checked.year }}年{{ page.checked.month }}月{{ page.checked.day }}日）。</p>
   {# Explicit table roles: the phone layout changes display to block, which would otherwise drop the table semantics. #}
+  {% if page.columns %}
+  {# Columns from the data: [{key, label}]. A value is text, or {main, sub}; a missing one reads 公式で確認. #}
+  <table class="guide-table" role="table">
+    <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">{{ page.unit }}と最寄り駅</th>{% for c in page.columns %}<th scope="col" role="columnheader">{{ c.label }}</th>{% endfor %}</tr></thead>
+    {% for label, items in page.areas if items %}
+    <tbody role="rowgroup">
+      <tr class="g-area" role="row"><th colspan="{{ page.columns|length + 1 }}" scope="rowgroup" role="rowheader">{{ label }}</th></tr>
+      {% for x in items %}
+      <tr id="{{ x.id }}" role="row">
+        <th scope="row" role="rowheader"><a href="#{{ x.id }}-more">{{ x.name }}</a><span class="g-sub">{{ x.station }}</span></th>
+        {% for c in page.columns %}{% set v = x[c.key] %}<td role="cell" data-l="{{ c.label }}">{% if not v %}{{ ask() }}{% elif v is mapping %}<strong class="g-price">{{ v.main }}</strong>{% if v.sub %}<span class="g-sub">{{ v.sub }}</span>{% endif %}{% else %}<span class="g-line">{{ v }}</span>{% endif %}</td>
+        {% endfor %}
+      </tr>
+      {% endfor %}
+    </tbody>
+    {% endfor %}
+  </table>
+  {% else %}
   <table class="guide-table" role="table">
     <thead role="rowgroup"><tr role="row">{% for h in ["教室と最寄り駅", "手びねり", "電動ろくろ", "焼成費", "夜・土日・1人", "受け取り"] %}<th scope="col" role="columnheader">{{ h }}</th>{% endfor %}</tr></thead>
     {% for label, items in page.areas if items %}
@@ -69,9 +87,16 @@
     </tbody>
     {% endfor %}
   </table>
+  {% endif %}
 
   <div class="guide-text">
-    <h2 class="guide-h">教室ごとの特徴</h2>
+    {% if page.voice %}
+    <section class="guide-voice">
+      <h2 class="guide-h">運営者のひとこと</h2>
+      <p>{{ page.voice }}</p>
+    </section>
+    {% endif %}
+    <h2 class="guide-h">{{ page.unit or "教室" }}ごとの特徴</h2>
     <ul class="guide-more">
       {% for x in page["items"] %}
       <li id="{{ x.id }}-more">
@@ -90,7 +115,7 @@
     {% endfor %}
 
     {% if page.events %}
-    <h2 class="guide-h">これから開かれる、ものづくりのイベント</h2>
+    <h2 class="guide-h">{{ page.events_h or "これから開かれる、ものづくりのイベント" }}</h2>
     <ul class="guide-events">
       {% for e in page.events %}<li><a href="{{ e.url }}" target="_blank" rel="noopener">{{ e.title }}</a><span>{{ e.date_label }}{% if e.area_label %}、{{ e.area_label }}{% endif %}</span></li>{% endfor %}
     </ul>

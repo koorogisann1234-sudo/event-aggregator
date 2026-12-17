@@ -370,7 +370,7 @@ def _experiences_for(page: dict, all_exp: list[dict]) -> list[dict]:
 
 GUIDE_MIN = 5  # a comparison with fewer places than this is not worth a page
 GUIDE_STALE_DAYS = 183  # places not checked for this long are left out of the table
-GUIDE_AREAS = [("tokyo", "東京"), ("kanagawa", "神奈川"), ("saitama", "埼玉"), ("chiba", "千葉")]
+GUIDE_AREAS = [("tokyo", "東京"), ("kanagawa", "神奈川"), ("saitama", "埼玉"), ("chiba", "千葉"), ("near", "近郊（1都3県の外）")]
 
 
 def _guide_pages(events: list[dict], today: date) -> list[dict]:
@@ -384,6 +384,9 @@ def _guide_pages(events: list[dict], today: date) -> list[dict]:
         items = [x for x in g["items"] if (today - x["checked"]).days <= GUIDE_STALE_DAYS]
         if len(items) < len(g["items"]):
             print(f"ガイド「{g['name']}」: 確認から{GUIDE_STALE_DAYS}日を過ぎた{len(g['items']) - len(items)}件を外しました")
+        items = [x for x in items if not x.get("until") or x["until"] >= today]  # dated events leave the table when they are over
+        if not g.get("voice"):
+            print(f"ガイド「{g['name']}」: 運営者のひとこと（voice）がまだありません")
         if len(items) < GUIDE_MIN:
             print(f"ガイド「{g['name']}」: {GUIDE_MIN}件に足りないので、ページを作りません")
             continue
@@ -792,6 +795,7 @@ def build() -> Path:
     guides = _guide_pages(events, today)
     browse = _browse_links(pages)
     browse["guide"] = [(g["name"] + "を比べる", g["path"], len(g["items"])) for g in guides]
+    browse["guide_sub"] = {g["path"]: g["link_sub"] for g in guides if g.get("link_sub")}
     past = _past_month_pages(today)
     common = dict(
         today=today,

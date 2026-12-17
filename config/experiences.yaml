@@ -75,11 +75,11 @@ experiences:
     place: 茨城・取手
     area: daytrip
     trip: 都心から約1時間
-    price: 20歳以上 500円
+    price: 20歳以上 1,000円
     badges: [試飲あり, 20歳以上, 土日OK, 要予約]
     url: https://www.kirin.co.jp/experience/factory/toride/
     photo: beer-flight.jpg
-    checked: 2026-12-09
+    checked: 2026-12-18
 
   # ---- クラフトビール
   - name: 木内酒造（常陸野ネストビール）
@@ -101,11 +101,11 @@ experiences:
     subcategory: brewery_tour
     place: 東京・青梅
     area: tokyo_tama
-    price: 見学無料
-    badges: [試飲あり, 無料, 要予約]
+    price: 20歳以上 700円
+    badges: [試飲あり, 要予約]
     url: https://www.sawanoi-sake.com/
     photo: sake.jpg
-    checked: 2026-12-09
+    checked: 2026-12-18
   - name: 石川酒造
     kind: 酒蔵
     category: experience
