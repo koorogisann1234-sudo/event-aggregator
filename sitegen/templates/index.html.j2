@@ -248,7 +248,7 @@
           {% for id, label, url in [("chatgpt", "ChatGPT", "https://chatgpt.com/"), ("claude", "Claude", "https://claude.ai/new"), ("gemini", "Gemini", "https://gemini.google.com/app")] %}<a class="ask-ai-btn" data-ai="{{ id }}" href="{{ url }}" target="_blank" rel="noopener">{{ label }}を開く</a>{% endfor %}
           <button type="button" class="ask-ai-btn" data-ai="copy">文章だけコピー</button>
         </div>
-        <p class="ask-ai-note" id="askAiNote" role="status">押すと相談文をコピーします。開いた画面に貼り付けてください。</p>
+        <p class="ask-ai-note" id="askAiNote" role="status">押すと相談文をコピーします。開いた画面に貼り付けてください。ChatGPTは、開くと同時に相談文が送信されることがあります。</p>
         <p class="ask-ai-small">各サービスとは提携していません。AIの回答は間違うことがあるので、お出かけ前に公式ページで確認してください。</p>
       </section>
       {% if experiences %}

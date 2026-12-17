@@ -204,7 +204,7 @@
     t.remove();
     return ok;
   }
-  // ChatGPT fills its box from ?q= (checked 2026-12-17; Gemini does not). Undocumented, so the text is copied as well.
+  // ChatGPT takes the text from ?q= and may send it at once (checked 2026-12-18; Gemini ignores it). Undocumented, so the text is copied as well.
   // Fewer events if needed: very long addresses are refused.
   const ASK_URL_MAX = 6000;
   function askUrl(base, picked) {
@@ -224,7 +224,7 @@
     b.focus({ preventScroll: true });
     askNote.textContent = !ok ? "コピーできませんでした。ブラウザの設定を確認してください。"
       : `${picked.length}件の相談文をコピーしました。${b.dataset.ai === "copy" ? "使いたいAIに貼り付けてください。"
-        : filled && filled.n ? `開いた画面には${filled.n < picked.length ? `先頭の${filled.n}件が` : "同じ文章が"}入ります。入っていないときは貼り付けてください。` : "開いた画面に貼り付けてください。"}`;
+        : filled && filled.n ? `開いた画面には${filled.n < picked.length ? `先頭の${filled.n}件が` : "同じ文章が"}入り、そのまま送信されることがあります。入っていないときは貼り付けてください。` : "開いた画面に貼り付けてください。"}`;
     if (typeof window.gtag === "function") window.gtag("event", "ask_ai", { ai_service: b.dataset.ai, copied: ok });
   });
 
