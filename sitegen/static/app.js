@@ -139,6 +139,30 @@
     askBox.hidden = !askCards().length;
     askNote.textContent = askNote0;
   }
+  let askTotal = 0;  // events matching the conditions, set by render()
+  const askHasWhen = () => state.when !== "all" && (state.when !== "custom" || !!(range.from || range.to));
+  // What the visitor has already decided: the page itself (e.g. 無料, 神奈川) and the filters.
+  function askConds() {
+    const conds = [];
+    const h1 = document.querySelector("h1");
+    if (!h1.classList.contains("top-h1")) conds.push(h1.textContent.trim());
+    const custom = state.when === "custom";
+    if (askHasWhen()) {
+      const day = (k) => { const [y, m, d] = k.split("-").map(Number); return `${m}/${d}（${WD[new Date(y, m - 1, d).getDay()]}）`; };
+      const [from, to] = custom ? [range.from, range.to] : ranges[state.when];
+      const span = from === to ? day(from) : `${from ? day(from) : ""}〜${to ? day(to) : ""}`;
+      conds.push(custom ? span : `${label(whenBtns.find((b) => b.dataset.when === state.when))} ${span}`);
+    }
+    if (state.area !== "all") conds.push(areaEl.options[areaEl.selectedIndex].text.replace(/（\d+）$/, ""));
+    for (const b of genreBtns) {
+      if (!state.cats.has(b.dataset.genre)) continue;
+      const kinds = subBtns.filter((s) => s.dataset.cat === b.dataset.genre && state.subs.has(s.dataset.sub)).map(label);
+      conds.push(label(b) + (kinds.length ? `（${kinds.join("・")}）` : ""));
+    }
+    for (const b of condBtns) if (state.tags.has(b.dataset.tag)) conds.push(label(b));
+    if (state.q) conds.push(`キーワード「${state.q}」`);
+    return conds;
+  }
   function askText(picked) {
     const flat = (n) => (n ? n.textContent.replace(/\s+/g, " ").trim() : "");
     const rows = picked.map((el, i) => {
@@ -149,9 +173,16 @@
       const info = [when, flat(el.querySelector(".area")), flat(el.querySelector(".genre")), ...facts, el.querySelector(".bdg-free") ? "無料" : ""].filter(Boolean);
       return `${i + 1}. ${flat(a)}\n${[...new Set(info)].join("／")}\n${a.href}`;
     });
+    const conds = askConds();
+    const path = new URL(document.querySelector('link[rel="canonical"]').href).pathname;  // a landing page settles one of these by itself
+    const open = [!askHasWhen() && !/^\/(weekend|month)\//.test(path) && "行ける日", state.area === "all" && !path.startsWith("/area/") && "場所",
+      !state.tags.has("free") && path !== "/free/" && "予算", "誰と行くか", "好み"].filter(Boolean).join("・");
     return `下のイベント一覧から、私に合うものを3つ選んでください。\n` +
-      `先に、行ける日・場所・予算・誰と行くか・好みを、まとめて1回だけ質問してください。\n` +
+      (conds.length ? `「私の条件」は決まっているので聞き直さず、まだ分からないこと（${open}など）だけを、まとめて1回質問してください。\n`
+        : `先に、${open}を、まとめて1回だけ質問してください。\n`) +
       `一覧にないイベントは挙げず、選んだ理由とリンクも付けてください。\n\n` +
+      (conds.length ? `【私の条件】${conds.join("／")}\n\n` : "") +
+      (askTotal > picked.length ? `${conds.length ? "条件に合う" : "掲載中の"}${askTotal}件のうち、${picked.length}件を載せています。\n` : "") +
       `【イベント一覧】${iso(today)}時点\n${rows.join("\n\n")}\n\n` +
       `出典：首都圏イベントまとめ ${document.querySelector('link[rel="canonical"]').href}`;
   }
@@ -254,6 +285,7 @@
     if (expBox) { expBox.hidden = !nExp; document.getElementById("expN").textContent = `${nExp}件`; }
     const all = total + nExp;
     listCount.textContent = total ? `全${total}件中 1〜${shown}件` : "";
+    askTotal = total;
     askReset();
     countEl.textContent = !nExp ? `${total}件のイベント`
       : total ? `${total}件のイベント・いつでも行ける体験${nExp}件` : `いつでも行ける体験${nExp}件`;
