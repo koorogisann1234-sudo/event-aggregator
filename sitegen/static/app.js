@@ -180,11 +180,18 @@
     const path = new URL(document.querySelector('link[rel="canonical"]').href).pathname;  // a landing page settles one of these by itself
     const open = [!askHasWhen() && !/^\/(weekend|month)\//.test(path) && "行ける日", state.area === "all" && !path.startsWith("/area/") && "場所",
       !state.tags.has("free") && path !== "/free/" && "予算", "誰と行くか", "好み"].filter(Boolean).join("・");
-    return `下のイベント一覧から、私に合うものを3つ選んでください。\n` +
+    // With 3 or fewer events the AI cannot pick 3 (one refused to write the link), so hand it the finished link.
+    const n = picked.length;
+    const allUrl = askPickUrl(picked.map((el) => el.dataset.keys.split(" ")[0]).join(","));
+    const ask = n === 1 ? "下のイベントが私に合うか、教えてください。" : n <= 3 ? `下の${n}件のイベントを比べて、私に合う順に教えてください。`
+      : "下のイベント一覧から、私に合うものを3つ選んでください。合うものが少なければ、1つや2つでもかまいません。";
+    const back = n === 1 ? "" : n <= 3 ? `最後に、${n}件をまとめて見るリンクとして、次のリンクをそのまま付けてください。 ${allUrl}\n`
+      : `最後に、選んだものをまとめて見るリンクも付けてください。形は ${askPickUrl("番号,番号,番号")} （番号は各リンクの pick= の後の6文字。選んだ数だけ並べる）です。\n`;
+    return `${ask}\n` +
       (conds.length ? `「私の条件」は決まっているので聞き直さず、まだ分からないこと（${open}など）だけを、まとめて1回質問してください。\n`
         : `先に、${open}を、まとめて1回だけ質問してください。\n`) +
-      `一覧にないイベントは挙げず、選んだ理由と、一覧のリンクをそのまま付けてください。\n` +
-      `最後に、3つをまとめて見るリンクも付けてください。形は ${askPickUrl("番号,番号,番号")} （番号は各リンクの pick= の後の6文字）です。\n\n` +
+      `一覧にないイベントは挙げず、${n <= 3 ? "そう思う理由" : "選んだ理由"}と、一覧のリンクをそのまま付けてください。\n` +
+      `${back}\n` +
       (conds.length ? `【私の条件】${conds.join("／")}\n\n` : "") +
       (askTotal > picked.length ? `${conds.length ? "条件に合う" : "掲載中の"}${askTotal}件のうち、${picked.length}件を載せています。\n` : "") +
       `【イベント一覧】${iso(today)}時点\n${rows.join("\n\n")}\n\n` +
