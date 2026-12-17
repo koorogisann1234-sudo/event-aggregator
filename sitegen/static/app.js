@@ -139,6 +139,9 @@
     askBox.hidden = !askCards().length;
     askNote.textContent = askNote0;
   }
+  const ASK_OFFICIAL = new Set(["Doorkeeper"]);  // its API terms ask for a link to the event page wherever the event is shown
+  // Links lead back to this site's top page, which shows the chosen events with their official pages (see showPicks).
+  const askPickUrl = (keys) => `${new URL(document.querySelector('link[rel="canonical"]').href).origin}/?pick=${keys}`;
   let askTotal = 0;  // events matching the conditions, set by render()
   const askHasWhen = () => state.when !== "all" && (state.when !== "custom" || !!(range.from || range.to));
   // What the visitor has already decided: the page itself (e.g. 無料, 神奈川) and the filters.
@@ -171,7 +174,7 @@
       const hm = flat(el.querySelector(".when-col .hm"));
       const when = [flat(el.querySelector(".md")) + flat(el.querySelector(".dow")), facts.some((f) => f.includes(hm)) ? "" : hm, flat(el.querySelector(".when-col .sub"))].filter(Boolean).join(" ");
       const info = [when, flat(el.querySelector(".area")), flat(el.querySelector(".genre")), ...facts, el.querySelector(".bdg-free") ? "無料" : ""].filter(Boolean);
-      return `${i + 1}. ${flat(a)}\n${[...new Set(info)].join("／")}\n${a.href}`;
+      return `${i + 1}. ${flat(a)}\n${[...new Set(info)].join("／")}\n${askPickUrl(el.dataset.keys.split(" ")[0])}${ASK_OFFICIAL.has(el.dataset.source) ? `\n公式：${a.href}` : ""}`;
     });
     const conds = askConds();
     const path = new URL(document.querySelector('link[rel="canonical"]').href).pathname;  // a landing page settles one of these by itself
@@ -180,7 +183,8 @@
     return `下のイベント一覧から、私に合うものを3つ選んでください。\n` +
       (conds.length ? `「私の条件」は決まっているので聞き直さず、まだ分からないこと（${open}など）だけを、まとめて1回質問してください。\n`
         : `先に、${open}を、まとめて1回だけ質問してください。\n`) +
-      `一覧にないイベントは挙げず、選んだ理由とリンクも付けてください。\n\n` +
+      `一覧にないイベントは挙げず、選んだ理由と、一覧のリンクをそのまま付けてください。\n` +
+      `最後に、3つをまとめて見るリンクも付けてください。形は ${askPickUrl("番号,番号,番号")} （番号は各リンクの pick= の後の6文字）です。\n\n` +
       (conds.length ? `【私の条件】${conds.join("／")}\n\n` : "") +
       (askTotal > picked.length ? `${conds.length ? "条件に合う" : "掲載中の"}${askTotal}件のうち、${picked.length}件を載せています。\n` : "") +
       `【イベント一覧】${iso(today)}時点\n${rows.join("\n\n")}\n\n` +
@@ -591,18 +595,103 @@
     document.getElementById("a2hsClose").addEventListener("click", () => { note.hidden = true; store.set("ea_a2hs", "closed"); });
   })();
 
+  // Opened from an AI answer: /?pick=a1b2c3,d4e5f6 shows those events at the top, then a few similar ones.
+  // The answer was written by an AI, so wrong or missing keys are expected; only the ones found are shown.
+  (async function showPicks() {
+    const box = document.getElementById("aiPick");
+    const raw = new URLSearchParams(location.search).get("pick");
+    if (!box || !raw) return;
+    const keys = [...new Set(raw.toLowerCase().split(/[^0-9a-z]+/).filter((k) => /^[0-9a-f]{6}$/.test(k)))].slice(0, 10);
+    const byKey = new Map(cards.flatMap((el) => el.dataset.keys.split(" ").map((k) => [k, el])));
+    let ended = {};
+    if (keys.some((k) => !byKey.has(k))) {
+      try { ended = await (await fetch("static/ended.json")).json(); } catch (e) { /* shown as not found */ }
+    }
+    const make = (tag, cls, text) => { const n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; return n; };
+    const flat = (n) => (n ? n.textContent.replace(/\s+/g, " ").trim() : "");
+    const line = (el) => [(el.dataset.md0 ? el.dataset.md0.replace(/<[^>]*>/g, "") + el.dataset.dow0 : flat(el.querySelector(".md")) + flat(el.querySelector(".dow"))) + (flat(el.querySelector(".when-col .sub")) ? ` ${flat(el.querySelector(".when-col .sub"))}` : ""),
+      flat(el.querySelector(".area")), ...new Set([...Array.from(el.querySelectorAll(".facts span")).map(flat), el.querySelector(".bdg-free") ? "無料" : ""])].filter(Boolean).join("・");
+    const link = (el, cls, text) => {
+      const a = make("a", cls, text);
+      a.href = el.querySelector(".title a").href; a.target = "_blank"; a.rel = "noopener";
+      return a;
+    };
+    const listEl = document.getElementById("aiPickList");
+    const shown = new Set(), kinds = [];
+    let gone = 0;
+    const add = (el, note) => {
+      if (shown.has(el)) return;
+      shown.add(el);
+      kinds.push([el.dataset.cat, el.dataset.sub]);
+      const li = make("li", "aip-item"), body = make("div", "aip-body");
+      li.dataset.cat = el.dataset.cat; li.dataset.area = el.dataset.area;
+      const thumb = el.querySelector(".thumb");
+      if (thumb) li.append(thumb.cloneNode(true));
+      const title = flat(el.querySelector(".title a"));
+      if (note) body.append(make("p", "aip-over", note));
+      body.append(make("p", "aip-when", line(el)), make("h3", "aip-title", title));
+      const go = link(el, "aip-go", "公式ページを見る");
+      go.title = title;
+      go.setAttribute("aria-label", `公式ページを見る：${title}`);
+      body.append(go);
+      li.append(body);
+      listEl.append(li);
+    };
+    for (const k of keys) {
+      if (byKey.has(k)) { add(byKey.get(k)); continue; }
+      const old = ended[k];
+      if (!old) continue;
+      const next = byKey.get(old[3]);
+      if (next) { add(next, "前の回は終了しました。次の開催はこちらです"); continue; }
+      gone++;
+      kinds.push([old[1], old[2]]);
+      const li = make("li", "aip-item is-over"), body = make("div", "aip-body");
+      body.append(make("p", "aip-over", "終了しました"), make("h3", "aip-title", old[0]));
+      li.append(body);
+      listEl.append(li);
+    }
+    const n = shown.size + gone;
+    document.getElementById("aiPickH").textContent = n ? `AIと選んだイベント（${n}件）` : "AIと選んだイベント";
+    const note = document.getElementById("aiPickNote");
+    const lost = keys.length - keys.filter((k) => byKey.has(k) || ended[k]).length;
+    note.textContent = !n ? "選んだイベントが見つかりませんでした。下の一覧から探してください。"
+      : lost ? `ほかの${lost}件は見つかりませんでした。日時や料金は、お出かけ前に公式ページで確認してください。`
+      : "日時や料金は、お出かけ前に公式ページで確認してください。";
+    // similar: the same kind first, then the same genre
+    const similar = [];
+    for (const same of [(el, [, s]) => s && el.dataset.sub === s, (el, [c]) => el.dataset.cat === c])
+      for (const el of cards) if (similar.length < 3 && !shown.has(el) && !similar.includes(el) && el.dataset.end >= iso(today) && kinds.some((k) => same(el, k))) similar.push(el);
+    const simList = document.getElementById("aiPickSimilarList");
+    for (const el of similar) {
+      const li = make("li", "aip-sim");
+      li.dataset.cat = el.dataset.cat; li.dataset.area = el.dataset.area;
+      const a = link(el, "aip-sim-a");
+      a.title = flat(el.querySelector(".title a"));
+      a.append(make("span", "aip-when", line(el)), make("span", "aip-sim-t", a.title));
+      li.append(a);
+      simList.append(li);
+    }
+    document.getElementById("aiPickSimilar").hidden = !similar.length;
+    box.hidden = false;
+    document.getElementById("aiPickClose").addEventListener("click", () => {
+      box.hidden = true;
+      history.replaceState(null, "", location.pathname);
+    });
+    if (typeof window.gtag === "function") window.gtag("event", "ai_return", { picked: keys.length, found: shown.size, ended: gone });
+  })();
+
   // Google Analytics 4 (only when config/site.yaml has a measurement id): which events people open.
   // Used later for "popular" picks and to see which genres and areas get interest.
   document.addEventListener("click", (e) => {
     if (typeof window.gtag !== "function") return;
-    const a = e.target.closest(".card .title a, .strip-card a, .pick a");
+    const a = e.target.closest(".card .title a, .strip-card a, .pick a, .aip-go, .aip-sim-a");
     if (!a) return;
-    const box = a.closest(".card, .strip-card, .pick");
+    const box = a.closest(".card, .strip-card, .pick, .aip-item, .aip-sim");
     window.gtag("event", "select_event", {
       event_title: (a.getAttribute("title") || a.textContent).trim().slice(0, 100),
       event_genre: box.dataset.cat || (box.className.match(/cat-(\w+)/) || [])[1] || "",
       event_area: box.dataset.area || "",
-      link_place: box.classList.contains("card") ? "list" : "picks",
+      link_place: box.classList.contains("card") ? "list" : box.classList.contains("aip-item") ? "ai_pick" : box.classList.contains("aip-sim") ? "ai_similar" : "picks",
       outbound: true,
     });
   });

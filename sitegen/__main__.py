@@ -4,6 +4,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 from html import escape as html_escape
 import os
@@ -57,6 +58,11 @@ def _date_label(start: date, end: date, today: date) -> str:
     return f"{_fmt(start)}〜{_fmt(end)}"
 
 
+def _event_key(url: str) -> str:
+    """Short name of an event in links back to this site (/?pick=a1b2c3). Made from the official URL: row ids change when an event is read again."""
+    return hashlib.sha1(url.encode()).hexdigest()[:6]
+
+
 def load_events(today: date) -> list[dict]:
     genres = load_genres()
     cat_label = {c["id"]: c["label"] for c in genres["categories"]}
@@ -79,6 +85,7 @@ def load_events(today: date) -> list[dict]:
             if has_weekend and "weekend" not in tags:
                 tags.append("weekend")
             events.append({
+                "key": _event_key(r["official_url"]),
                 "title": r["title"],
                 "start": start.isoformat(),
                 "end": end.isoformat(),
@@ -139,6 +146,33 @@ def _series_key(title: str) -> str:
     return t if len(t) >= 6 else full
 
 
+def _series_id(title: str, category: str, organizers: list) -> tuple[str, str | None]:
+    """(series key, organiser when one of config/series.yaml)."""
+    org = next((name for name, words in organizers if category == "sports" and words.search(title)), None)
+    return (f"org:{org}" if org else _series_key(title)), org
+
+
+def _ended_events(today: date, events: list[dict], days: int = 90) -> dict[str, list]:
+    """Events that ended lately: key -> [title, genre, kind, key of the same series' next date or ""].
+
+    Read by app.js only when someone opens an old /?pick= link, to say it is over and show the next date or similar events.
+    """
+    try:
+        conf = load_yaml("series.yaml") or {}
+    except FileNotFoundError:
+        conf = {}
+    organizers = [(o["name"], re.compile(o["words"], re.I)) for o in conf.get("organizers", [])]
+    live = {e["series"]: e["key"] for e in events}
+    out = {}
+    with connect() as conn:
+        for r in conn.execute("SELECT title, start_date, end_date, category, subcategory, official_url FROM events"):
+            end = _d(r["end_date"]) or _d(r["start_date"])
+            if end and today - timedelta(days) <= end < today:
+                series = _series_id(r["title"], r["category"] or "other", organizers)[0]
+                out[_event_key(r["official_url"])] = [r["title"], r["category"] or "other", r["subcategory"] or "", live.get(series, "")]
+    return out
+
+
 def _group_series(events: list[dict]) -> list[dict]:
     """A series (same event on several dates, or the same organiser's party with a different menu) -> one card.
 
@@ -157,8 +191,7 @@ def _group_series(events: list[dict]) -> list[dict]:
     out = []
     for e in events:  # already sorted: the first one is the next date
         # the same organiser's weekly races at different venues (config/series.yaml) share one card
-        org = next((name for name, words in organizers if e["category"] == "sports" and words.search(e["title"])), None)
-        k = f"org:{org}" if org else _series_key(e["title"])
+        k, org = _series_id(e["title"], e["category"], organizers)
         if org and k not in groups:
             e["organizer_series"] = org
         # time-trial races (small, timed, held every week) are a kind of their own, apart from festival-style races
@@ -169,9 +202,11 @@ def _group_series(events: list[dict]) -> list[dict]:
             g = groups[k]
             g["ranges"].append(f"{e['start']}~{e['end']}")
             g["more_dates"] += 1
+            g["keys"].append(e["key"])
             continue
         e["ranges"] = [f"{e['start']}~{e['end']}"]
         e["more_dates"] = 0
+        e["series"], e["keys"] = k, [e["key"]]
         groups[k] = e
         out.append(e)
     for e in out:
@@ -777,6 +812,7 @@ def build() -> Path:
     if DIST.exists():
         shutil.rmtree(DIST)
     shutil.copytree(HERE / "static", DIST / "static")
+    (DIST / "static" / "ended.json").write_text(json.dumps(_ended_events(today, events), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for page in pages:
         sub = page["events"]
         categories = [{"id": c["id"], "label": c["label"], "count": sum(e["category"] == c["id"] for e in sub)} for c in genres["categories"]]

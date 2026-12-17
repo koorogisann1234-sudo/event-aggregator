@@ -71,6 +71,19 @@
       {% endif %}
     </div>
 
+    {% if not page.crumbs %}
+    {# Opened from an AI answer (/?pick=a1b2c3,...): the chosen events first. Filled by app.js from the cards below. #}
+    <section class="aip" id="aiPick" aria-labelledby="aiPickH" hidden>
+      <div class="aip-head"><h2 class="aip-h" id="aiPickH">AIと選んだイベント</h2><button type="button" class="aip-close" id="aiPickClose">閉じる</button></div>
+      <p class="aip-note" id="aiPickNote"></p>
+      <ol class="aip-list" id="aiPickList"></ol>
+      <div id="aiPickSimilar" hidden>
+        <h3 class="aip-sub">似たイベント</h3>
+        <ul class="aip-similar" id="aiPickSimilarList"></ul>
+      </div>
+    </section>
+    {% endif %}
+
     {# Phones and tablets: this weekend's picks as a sideways strip (wide screens have them in the right column). #}
     {% if picks["items"] %}
     <section class="picks-strip" aria-label="今週末のおすすめ">
@@ -265,7 +278,7 @@
         <li class="day-head" data-group="{{ e.group }}"><h2>{{ e.group_label }}</h2></li>
         {% endif %}
         <li class="card cat-{{ e.category }}" data-group="{{ e.group }}"
-            data-start="{{ e.start }}" data-end="{{ e.end }}" data-ranges="{{ e.ranges|join(' ') }}" data-cat="{{ e.category }}" data-sub="{{ e.subcategory }}" data-area="{{ e.area }}" data-venue="{{ e.venue|trim }}" data-source="{{ e.source }}"
+            data-start="{{ e.start }}" data-end="{{ e.end }}" data-ranges="{{ e.ranges|join(' ') }}" data-cat="{{ e.category }}" data-sub="{{ e.subcategory }}" data-area="{{ e.area }}" data-venue="{{ e.venue|trim }}" data-source="{{ e.source }}" data-keys="{{ e["keys"]|join(' ') }}"
             data-tags="{{ e.tags|join(' ') }}{% if e.free %} free{% endif %}{% if e.paid and not e.free %} paid{% endif %}"
             data-text="{{ (e.title ~ ' ' ~ e.venue ~ ' ' ~ e.subcategory_label ~ ' ' ~ e.summary)|lower }}">
           <div class="when-col">

@@ -547,3 +547,26 @@ a.ph-credit:hover { text-decoration: underline; }
 .ask-ai-note { margin: 10px 0 0; font-size: .82rem; line-height: 1.6; color: var(--muted); }
 .ask-ai-small { margin: 2px 0 0; font-size: .75rem; line-height: 1.6; color: var(--dim); }
 @media (min-width: 601px) { .ask-ai-btns { grid-template-columns: repeat(4, 1fr); } }
+
+/* Events chosen with an AI (/?pick=...): official page first, similar events after */
+.aip { margin: 4px 0 28px; padding: 16px; background: var(--panel); border: 1px solid var(--accent); border-radius: 10px; }
+.aip-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.aip-h { margin: 0; font-family: var(--disp); font-weight: 700; font-size: 1.1rem; color: var(--ink); }
+.aip-close { flex: none; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--accent); font: inherit; font-size: .88rem; cursor: pointer; }
+.aip-note { margin: 0 0 4px; font-size: .82rem; line-height: 1.6; color: var(--muted); }
+.aip-list, .aip-similar { list-style: none; margin: 0; padding: 0; }
+.aip-item { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--rule); }
+.aip-list .aip-item:first-child { border-top: 0; }
+.aip-item .thumb { float: none; flex: none; width: 160px; align-self: flex-start; margin: 0; }
+.aip-body { min-width: 0; flex: 1; }
+.aip-when { margin: 0; font-size: .82rem; line-height: 1.6; color: var(--muted); }
+.aip-title { margin: 2px 0 10px; font-family: var(--disp); font-weight: 700; font-size: 1rem; line-height: 1.5; color: var(--ink); overflow-wrap: anywhere; }
+.aip-over { margin: 0 0 2px; font-size: .82rem; font-weight: 700; color: #b42318; }
+.aip-item.is-over .aip-title { color: var(--dim); margin-bottom: 0; }
+.aip-go { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 700; font-size: .92rem; text-decoration: none; }
+.aip-go:hover { background: #1b3f9e; }
+.aip-sub { margin: 8px 0 4px; padding-top: 14px; border-top: 1px solid var(--rule); font-family: var(--disp); font-weight: 700; font-size: .92rem; color: var(--ink); }
+.aip-sim-a { display: block; padding: 8px 0; text-decoration: none; color: var(--ink); }
+.aip-sim-a .aip-when { display: block; }
+.aip-sim-t { display: block; font-size: .92rem; line-height: 1.5; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .aip-item .thumb { width: 96px; } .aip-go { width: 100%; } }
