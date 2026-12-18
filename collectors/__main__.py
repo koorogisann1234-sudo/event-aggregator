@@ -3,6 +3,7 @@
     python -m collectors            # run all enabled sources
     python -m collectors --list     # show sources and whether a collector exists
     python -m collectors -s prtimes # run one source
+    python -m collectors --race-details  # only refresh スポーツエントリー race pages (Mac only)
 """
 from __future__ import annotations
 
@@ -58,9 +59,15 @@ def main() -> int:
     parser.add_argument("-s", "--source", help="run only this source id")
     parser.add_argument("--add-urls", metavar="FILE",
                         help="add candidates found by web search: one 'url<TAB>title<TAB>query' per line")
+    parser.add_argument("--race-details", action="store_true",
+                        help="read the スポーツエントリー race pages (fee, start, entry status) of the races on the site")
     args = parser.parse_args()
 
     init_db()
+    if args.race_details:
+        from collectors.sports_peatix import update_race_details, upcoming_race_urls
+        print(f"- race pages read: {update_race_details(set(upcoming_race_urls()))}")
+        return 0
     if args.add_urls:
         found = []
         for line in open(args.add_urls, encoding="utf-8"):

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="manifest" href="{{ base }}static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="{{ base }}static/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ base }}static/app-icon-192.png">
+  {# /running/: running races side by side. Fees and entry status come from the race pages on スポーツエントリー, read weekly. #}
+  <title>{{ page.title }}</title>
+  <meta name="description" content="{{ page.description }}">
+  <link rel="canonical" href="{{ site_url }}{{ page.path }}">
+  <script type="application/ld+json">{{ json_ld|safe }}</script>
+  {% if gsc %}<meta name="google-site-verification" content="{{ gsc }}">{% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap"></noscript>
+  <link rel="stylesheet" href="{{ base }}static/style.css?v={{ build_id }}">
+  {% if ga4 %}
+  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga4 }}"></script>
+  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "{{ ga4 }}");</script>
+  {% endif %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ base }}"><span class="brand-mark" aria-hidden="true"></span>首都圏イベントまとめ</a>
+  <p class="updated">{{ built_at }} 更新</p>
+</header>
+
+{% macro ask() %}<span class="g-ask">公式で確認</span>{% endmacro %}
+<main class="wrap guide running">
+  <div class="guide-intro">
+    <nav class="crumbs" aria-label="パンくずリスト"><ol>
+      {% for name, path in page.crumbs %}<li>{% if not loop.last %}<a href="{{ base }}{{ path }}">{{ name }}</a>{% else %}<span aria-current="page">{{ name }}</span>{% endif %}</li>{% endfor %}
+    </ol></nav>
+    <h1 class="hero-title is-sub">{{ page.h1 }}</h1>
+    <p class="hero-lead">{{ page.lead }}</p>
+  </div>
+
+  <ul class="run-facts">
+    {% for f in page.facts %}<li>{{ f }}</li>{% endfor %}
+  </ul>
+
+  <h2 class="guide-h">{{ page.events|length }}大会の比較表</h2>
+  <p class="guide-note">参加費は、大人1人で申し込める種目のうちいちばん安い金額です（子ども・親子・伴走の種目は除きます）。参加費・スタート時刻・受付状況は、スポーツエントリーの大会ページから{% if page.checked %}{{ page.checked[5:7]|int }}月{{ page.checked[8:]|int }}日ごろに{% endif %}読み取ったもので、週に1回更新します。</p>
+
+  <form class="run-filter" hidden aria-label="大会を絞り込む">
+    <fieldset class="run-dist">
+      <legend>距離</legend>
+      <button type="button" data-dist="" aria-pressed="true">すべて</button>
+      {% for d in page.dists %}<button type="button" data-dist="{{ d }}" aria-pressed="false">{{ d }}</button>{% endfor %}
+    </fieldset>
+    <div class="run-opts">
+      <label><input type="checkbox" name="open" checked> 申し込める大会だけ</label>
+      <label>並べ方 <select name="sort"><option value="date">日付が近い順</option><option value="fee">参加費が安い順</option></select></label>
+      <p class="run-count" aria-live="polite"></p>
+    </div>
+  </form>
+
+  {# Explicit table roles: the phone layout changes display to block, which would otherwise drop the table semantics. #}
+  <table class="guide-table run-table" role="table">
+    <thead role="rowgroup"><tr role="row">{% for h in ["大会名と会場", "日付", "距離", "参加費", "スタート", "受付"] %}<th scope="col" role="columnheader">{{ h }}</th>{% endfor %}</tr></thead>
+    <tbody role="rowgroup">
+      {% for e in page.events %}{% set r = e.race or {} %}{% set st = r.status or "none" %}
+      <tr id="r-{{ e.key }}" role="row" class="run-{{ st }}" data-dist="{{ (r.dist or [])|join('|') }}" data-fee="{{ r.fee if r.fee is not none else '' }}" data-start="{{ e.start }}" data-i="{{ loop.index }}">
+        <th scope="row" role="rowheader"><a href="{{ r.next_url or e.url }}" target="_blank" rel="noopener">{{ e.title }}</a><span class="g-sub">{{ e.area_label }}{% if e.venue %}・{{ e.venue|truncate(30, True, '…') }}{% endif %}</span></th>
+        <td role="cell" data-l="日付"><span class="g-line">{{ e.date_label }}</span>{% if r.next_date %}<span class="g-sub">申し込める回：{{ r.next_date }}</span>{% endif %}</td>
+        <td role="cell" data-l="距離">{% if r.dist %}<span class="g-line">{{ r.dist|join("・") }}</span>{% else %}{{ ask() }}{% endif %}</td>
+        <td role="cell" data-l="参加費">{% if r.fee_label %}<strong class="g-price">{{ r.fee_label }}</strong>{% else %}{{ ask() }}{% endif %}</td>
+        <td role="cell" data-l="スタート">{% if r.start %}<span class="g-line">{{ r.start }}</span>{% else %}{{ ask() }}{% endif %}</td>
+        <td role="cell" data-l="受付"><span class="run-st">{{ page.status[st] }}</span>{% if r.deadline and st in ("open", "soon") %}<span class="g-sub">締切 {{ r.deadline[5:7]|int }}/{{ r.deadline[8:]|int }}</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="run-empty" hidden>この条件の大会はありません。距離を「すべて」に戻すか、「申し込める大会だけ」を外してください。</p>
+  <p class="guide-note">定員に達して締め切られることもあります。申し込む前に、大会ページで最新の内容を確かめてください。</p>
+</main>
+
+<nav class="browse" aria-label="目的・ジャンル・エリア・月から探す">
+  <div class="wrap narrow">
+    <h2 class="browse-h">目的・ジャンル・エリア・月から探す</h2>
+    {% for title, key in [("目的・条件", "cond"), ("季節の特集", "season"), ("ジャンル", "genre"), ("比べて選ぶ", "guide"), ("エリア", "area"), ("エリア × ジャンル", "combo"), ("月", "month")] %}
+    {% if browse[key] %}
+    <h3 class="browse-sub">{{ title }}</h3>
+    <ul class="browse-list">
+      {% for name, path, n in browse[key] %}<li><a href="{{ base }}{{ path }}"{% if path == page.path %} aria-current="page"{% endif %}>{{ name }}<span class="n">{{ n }}</span></a></li>{% endfor %}
+    </ul>
+    {% endif %}
+    {% endfor %}
+  </div>
+</nav>
+
+<footer class="site-footer">
+  <div class="wrap">
+    {% include "_footer_links.html.j2" %}
+  </div>
+</footer>
+<script src="{{ base }}static/running.js?v={{ build_id }}" defer></script>
+</body>
+</html>

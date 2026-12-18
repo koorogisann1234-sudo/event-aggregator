@@ -63,12 +63,57 @@ def _event_key(url: str) -> str:
     return hashlib.sha1(url.encode()).hexdigest()[:6]
 
 
+# Distances of a running race, from the race page's kinds (スポーツエントリー's own labels) or its entry names
+RACE_DISTANCES = [  # (label on the site, kinds on スポーツエントリー, words in an entry name)
+    ("5km以下", ("5Km未満", "5Km"), r"(?<![\d.])[1-5](\.\d+)?\s*(km|ｋｍ|キロ)"),
+    ("10km", ("10Km",), r"(?<![\d.])(10|10\.\d+|[6-9](\.\d+)?)\s*(km|ｋｍ|キロ)|(?<!スリー)クォーター"),
+    ("ハーフ", ("ハーフマラソン・20km",), r"ハーフ|21\.0975|(?<![\d.])(1[5-9]|2[01])(\.\d+)?\s*(km|ｋｍ|キロ)"),
+    ("30km", ("30Km",), r"(?<![\d.])(2[2-9]|3\d)(\.\d+)?\s*(km|ｋｍ|キロ)|スリークォーター"),
+    ("フル", ("フルマラソン",), r"フル(マラソン)?|42\.195"),
+    ("ウルトラ", ("ウルトラマラソン",), r"ウルトラ|(?<![\d.])([5-9]\d|1\d\d)\s*(km|ｋｍ|キロ)"),
+    ("リレー・駅伝", ("駅伝・リレーマラソン",), r"リレー|駅伝"),
+    ("親子", ("親子（ファミリー）",), r"親子|ファミリー"),
+]
+_RACE_CHILD = re.compile(r"キッズ|小学|中学|高校|中高生|親子|子ども|子供|こども|ジュニア|未就学|幼児|障が|障害|伴走")
+
+
+def _race_details() -> dict[str, dict]:
+    """スポーツエントリー race pages read on the Mac (race_details): distances, lowest adult fee, start, entry status."""
+    out = {}
+    with connect() as conn:
+        try:
+            rows = conn.execute("SELECT * FROM race_details").fetchall()
+        except Exception:  # noqa: BLE001 - table not made yet
+            return out
+    for r in rows:
+        items = json.loads(r["items_json"] or "[]")
+        kinds = [k.lower() for k in json.loads(r["kinds"] or "[]")]
+        names = " ".join(x["name"] for x in items)
+        dist = [label for label, ks, words in RACE_DISTANCES
+                if any(k.lower() in kinds for k in ks) or re.search(words, names, re.I)]
+        open_items = [x for x in items if not x["closed"]]
+        # fee: the cheapest adult entry that is still open (children's, family and support entries left out)
+        pool = [x for x in (open_items or items) if x["fee"] is not None]
+        adult = [x for x in pool if not _RACE_CHILD.search(x["name"])] or pool
+        fee = min((x["fee"] for x in adult), default=None)
+        starts = sorted(x["start"] for x in (open_items or items) if re.fullmatch(r"\d{1,2}:\d{2}", x["start"] or ""))
+        status = "none" if not items else "closed" if not open_items else "soon" if any(x["soon"] for x in open_items) else "open"
+        out[r["url"]] = {
+            "dist": dist, "fee": fee,
+            "fee_label": "" if fee is None else "無料" if fee == 0 else f"{fee:,}円" + ("〜" if len({x['fee'] for x in adult}) > 1 else ""),
+            "start": starts[0] if starts else "", "status": status, "deadline": r["deadline"] or "",
+            "items": len(items), "fetched": r["fetched_at"][:10],
+        }
+    return out
+
+
 def load_events(today: date) -> list[dict]:
     genres = load_genres()
     cat_label = {c["id"]: c["label"] for c in genres["categories"]}
     sub_label = {s["id"]: s["label"] for c in genres["categories"] for s in c["subcategories"]}
     src_name = {s["id"]: s["name"] for s in load_sources(enabled_only=False)}
 
+    races = _race_details()
     events = []
     with connect() as conn:
         for r in conn.execute("SELECT * FROM events"):
@@ -115,6 +160,14 @@ def load_events(today: date) -> list[dict]:
                 "source": src_name.get(r["source_id"], r["source_id"]),
                 "fetched": (r["fetched_at"] or "")[:10],
             })
+            race = races.get(r["official_url"])
+            if race:
+                e = events[-1]
+                e["race"] = race
+                if not e["price"] and race["fee"] is not None:
+                    e["price"] = race["fee_label"]
+                if not e["time"] and race["start"]:
+                    e["time"] = f"{race['start']} スタート"
     # Nearest first (ongoing ones count as today); on the same day, short events before long-running ones.
     def key(e: dict):
         start, end = date.fromisoformat(e["start"]), date.fromisoformat(e["end"])
@@ -200,6 +253,10 @@ def _group_series(events: list[dict]) -> list[dict]:
             e["subcategory"], e["subcategory_label"] = "record_race", record_label
         if k in groups:
             g = groups[k]
+            # a race series whose next date has closed entry: compare with the first date still taking entries
+            r = e.get("race")
+            if r and r["status"] in ("open", "soon") and (g.get("race") or {}).get("status") not in ("open", "soon"):
+                g["race"] = {**r, "next_date": e["date_label"], "next_url": e["url"]}
             g["ranges"].append(f"{e['start']}~{e['end']}")
             g["more_dates"] += 1
             g["keys"].append(e["key"])
@@ -403,6 +460,50 @@ def _guide_pages(events: list[dict], today: date) -> list[dict]:
                     "checked": min(x["checked"] for x in items),
                     "crumbs": [("トップ", ""), (g["name"] + "を比べる", path)]})
     return out
+
+
+RACE_SUBS = ("running", "record_race")
+RACE_STATUS = {"open": "受付中", "soon": "締切間近", "closed": "受付終了", "none": "公式で確認"}
+
+
+def _running_page(events: list[dict], today: date) -> dict | None:
+    """/running/: the running races side by side (date, place, distances, fee, start, entry status).
+
+    Fees and entry status come from the race pages on スポーツエントリー, read weekly on the Mac (race_details),
+    so the page says the date they were read. Races still taking entries come first.
+    """
+    races = [e for e in events if e["subcategory"] in RACE_SUBS]
+    if len(races) < COMBO_MIN:
+        return None
+    rank = {"soon": 0, "open": 0, "none": 1, "closed": 2}
+    rows = sorted(races, key=lambda e: (rank[(e.get("race") or {}).get("status", "none")], e["start"], e["title"]))
+    read = [e["race"] for e in races if e.get("race")]
+    dists = [label for label, _, _ in RACE_DISTANCES if any(label in r["dist"] for r in read)]
+    taking = [e for e in races if (e.get("race") or {}).get("status") in ("open", "soon")]
+    cheap = min((e for e in taking if e["race"]["fee"]), key=lambda e: e["race"]["fee"], default=None)
+    sat = today + timedelta(days=(5 - today.weekday()) % 7)
+    weekend = [e for e in taking if _overlaps(e, max(sat, today), sat + timedelta(days=1))]
+    facts = [f"いま申し込める大会は{len(taking)}件です（全{len(races)}件のうち）。"]
+    if weekend:
+        facts.append(f"今週末（{_fmt(max(sat, today))}〜）に申し込める大会は{len(weekend)}件です。")
+    if cheap:
+        facts.append(f"申し込める大会でいちばん参加費が安いのは「{cheap['title']}」の{cheap['race']['fee_label']}です。")
+    counts = [(d, sum(d in e["race"]["dist"] for e in taking)) for d in dists]
+    if any(n for _, n in counts):
+        facts.append("距離別の申し込める大会数：" + "、".join(f"{d} {n}件" for d, n in counts if n) + "。")
+    path = "running/"
+    return {
+        "path": path, "kind": "running", "events": rows, "dists": dists, "facts": facts,
+        "status": RACE_STATUS,
+        "checked": min((r["fetched"] for r in read), default=""),
+        "title": "ランニング大会を比べる｜参加費・距離・受付状況｜東京・神奈川・埼玉・千葉｜首都圏イベントまとめ",
+        "h1": "首都圏のランニング大会を比べる",
+        "lead": f"東京・神奈川・埼玉・千葉で開かれるランニング大会{len(races)}件を、距離・参加費・スタート時刻・受付状況で並べました。"
+                "気になる大会だけ、申込ページを開いてください。",
+        "description": f"首都圏のランニング大会{len(races)}件を、参加費・距離（5km〜フル）・スタート時刻・受付中かどうかで比較。"
+                       f"いま申し込める大会は{len(taking)}件。",
+        "crumbs": [("トップ", ""), ("スポーツ", "genre/sports/"), ("ランニング大会を比べる", path)],
+    }
 
 
 def _guide_json_ld(page: dict, site_url: str) -> str:
@@ -793,9 +894,14 @@ def build() -> Path:
     experiences = _load_experiences()
     pages = _pages(events, genres, today, Counter(x.get("category") for x in experiences))
     guides = _guide_pages(events, today)
+    running = _running_page(events, today)
     browse = _browse_links(pages)
     browse["guide"] = [(g["name"] + "を比べる", g["path"], len(g["items"])) for g in guides]
     browse["guide_sub"] = {g["path"]: g["link_sub"] for g in guides if g.get("link_sub")}
+    if running:
+        browse["guide"].insert(0, ("ランニング大会を比べる", running["path"], len(running["events"])))
+        browse["running"] = (running["path"], len(running["events"]))
+        browse["guide_sub"][running["path"]] = "参加費・距離・受付状況を並べて"
     past = _past_month_pages(today)
     common = dict(
         today=today,
@@ -861,6 +967,11 @@ def build() -> Path:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(guide_tpl.render(**common, page=page, base="../" * page["path"].count("/"),
                                         json_ld=_guide_json_ld(page, site["site_url"])), encoding="utf-8")
+    if running:
+        out = DIST / running["path"] / "index.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(env.get_template("running.html.j2").render(
+            **common, page=running, base="../", json_ld=_json_ld(running, site["site_url"])), encoding="utf-8")
     info_tpl = env.get_template("info.html.j2")
     for page in INFO_PAGES:
         out = DIST / page["path"] / "index.html"
@@ -872,10 +983,10 @@ def build() -> Path:
     missing = {"path": "404.html", "info": "404", "title": "ページが見つかりません｜首都圏イベントまとめ", "h1": "ページが見つかりません",
                "description": "お探しのページは見つかりませんでした。", "crumbs": [("トップ", ""), ("ページが見つかりません", "")]}
     (DIST / "404.html").write_text(info_tpl.render(**common, page=missing, base="/", contact_url="", sources=[]), encoding="utf-8")
-    (DIST / "sitemap.xml").write_text(_sitemap(pages + guides + INFO_PAGES, site["site_url"], today), encoding="utf-8")  # past months are not listed
+    (DIST / "sitemap.xml").write_text(_sitemap(pages + guides + ([running] if running else []) + INFO_PAGES, site["site_url"], today), encoding="utf-8")  # past months are not listed
     (DIST / "robots.txt").write_text(_robots(site["site_url"]), encoding="utf-8")
     if site["old_site_url"]:
-        _write_moved([p["path"] for p in pages + past + guides + INFO_PAGES], site["site_url"])
+        _write_moved([p["path"] for p in pages + past + guides + ([running] if running else []) + INFO_PAGES], site["site_url"])
     print(f"{len(events)}件のイベントで生成しました: {DIST / 'index.html'}（ほかに検索用のページ {len(pages) - 1} ページ）")
     return DIST
 

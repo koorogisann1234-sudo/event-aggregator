@@ -572,3 +572,23 @@ a.ph-credit:hover { text-decoration: underline; }
 .aip-sim-a .aip-when { display: block; }
 .aip-sim-t { display: block; font-size: .92rem; line-height: 1.5; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .aip-item .thumb { width: 96px; } .aip-go { width: 100%; } }
+
+/* /running/: running races side by side */
+.run-facts { margin: 20px 0 0; padding: 0 0 0 1.2em; max-width: 46em; }
+.run-facts li { margin: 2px 0; }
+.run-filter { margin: 0 0 14px; }
+.run-dist { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; border: 0; }
+.run-dist legend { float: left; margin-right: 8px; padding-top: 6px; color: var(--muted); font-size: .85rem; }
+.run-dist button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); color: inherit; font: inherit; font-size: .88rem; cursor: pointer; }
+.run-dist button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: #fff; }
+.run-dist button:focus-visible, .run-opts select:focus-visible, .run-opts input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.run-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: .9rem; }
+.run-opts select { font: inherit; padding: 4px 6px; }
+.run-count { margin: 0; color: var(--muted); }
+.run-table tbody th { width: 34%; }
+.run-table td:nth-child(4) { width: auto; }
+.run-st { display: inline-block; font-weight: 700; white-space: nowrap; }
+.run-soon .run-st { color: #b3261e; }
+.run-closed { color: var(--muted); }
+.run-closed .g-price { font-weight: 400; }
+.run-empty { padding: 16px; border: 1px dashed var(--line); border-radius: 8px; }

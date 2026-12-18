@@ -5,6 +5,7 @@ Both yield structured fields (date / venue / address), so stage 2 can classify t
 from __future__ import annotations
 
 import gzip
+import json
 import re
 from datetime import datetime, timedelta, timezone
 from html import unescape
@@ -79,6 +80,7 @@ def _jp_to_iso(s: str) -> str | None:
 @register("sportsentry")
 def sportsentry(source: dict) -> Iterable[Candidate]:
     seen: set[str] = set()
+    upcoming: list[str] = []  # listed running races that are not over
     for slug, pref in SE_AREAS.items():
         for page in range(1, SE_MAX_PAGES + 1):
             html = http.get(SE_LIST.format(slug=slug), params={"page": page}).text
@@ -95,6 +97,8 @@ def sportsentry(source: dict) -> Iterable[Candidate]:
                 end = _jp_to_iso(dates[-1]) if dates else None
                 if end and end < datetime.now(JST).date().isoformat():
                     continue  # listing also shows finished races
+                if re.search(r"マラソン|ランニング", ev["category"]):
+                    upcoming.append(f"https://www.sportsentry.ne.jp{ev['path']}")
                 yield Candidate(
                     source_id=source["id"],
                     url=f"https://www.sportsentry.ne.jp{ev['path']}",
@@ -113,6 +117,90 @@ def sportsentry(source: dict) -> Iterable[Candidate]:
                 )
             if not blocks or new_on_page == 0 and page > 1:
                 break  # past the last page (the site repeats the last page)
+    # Race pages (fee, start time, entry status per item) for the races the site shows and the new ones.
+    # Old rejected candidates are left alone. A failure here must not lose the candidates found above.
+    with connect() as conn:
+        known = {r[0] for r in conn.execute("SELECT url FROM candidates WHERE source_id = 'sportsentry'")}
+    try:
+        n = update_race_details(set(upcoming_race_urls()) | {u for u in upcoming if u not in known})
+        print(f"  スポーツエントリー: 大会ページ {n} 件を読みました", flush=True)
+    except Exception as e:  # noqa: BLE001 - report and keep the listing results
+        print(f"  スポーツエントリー: 大会ページの読み取りを途中で止めました: {e!r}", flush=True)
+
+
+# ---------------------------------------------------------------- スポーツエントリー: race pages
+SE_DETAIL_DELAY = 3.0          # seconds between race pages (robots.txt sets no Crawl-delay for us; be gentle)
+SE_DETAIL_REFRESH_DAYS = 6     # read a race page again after this many days (the Mac task runs weekly)
+SE_DETAIL_MAX = 400            # race pages per run at most
+_SE_ITEM = re.compile(r'<h4 class="titleTypeA">(.*?)</h4>\s*<div class="blockTypeA">(.*?)</div>', re.S)
+_SE_DL = re.compile(r"<dt>\s*［(.*?)］\s*</dt>\s*<dd>(.*?)</dd>", re.S)
+
+
+def parse_race_page(html: str) -> dict:
+    """Entry items of a race page: [{name, fee, fee_text, start, closed, soon}], the site's kinds and the deadline.
+
+    Each item is <h4 class="titleTypeA">[<span class="iconGray">受付終了</span>|<span class="iconPink">締切間近</span>]
+    <span class="text">name</span></h4><div class="blockTypeA"><dl><dt>［参加費］</dt><dd>3,690円</dd></dl>…</div>.
+    """
+    items = []
+    for head, body in _SE_ITEM.findall(html):
+        name = re.search(r'<span class="text">(.*?)</span>', head, re.S)
+        if not name:
+            continue  # group headings like "▼30km"
+        fields = {k.strip(): _clean(v) for k, v in _SE_DL.findall(body)}
+        fee_text = fields.get("参加費", "")
+        fee = re.search(r"([\d,]+)\s*円", fee_text)
+        items.append({
+            "name": _clean(name[1]),
+            "fee": int(fee[1].replace(",", "")) if fee else (0 if "無料" in fee_text else None),
+            "fee_text": fee_text,
+            "start": fields.get("スタート", ""),
+            "closed": "受付終了" in head,
+            "soon": "締切間近" in head,
+        })
+    period = re.search(r"<dt><span>申込期間</span></dt>\s*<dd>(.*?)</dd>", html, re.S)
+    dates = _SE_DATE.findall(_clean(period[1])) if period else []
+    # The site's own kinds of the race: <ul class="category"><li class="mainCategory"><p>マラソン・ランニング</p></li>
+    # <li><p> 10Km</p></li><li><p> 5Km未満</p></li>…</ul>
+    cat = re.search(r'<ul class="category">(.*?)</ul>', html, re.S)
+    kinds = [k for k in (_clean(x) for x in re.findall(r"<p>(.*?)</p>", cat[1], re.S)) if k] if cat else []
+    return {"items": items, "kinds": kinds, "deadline": _jp_to_iso(dates[-1]) if dates else None}
+
+
+def upcoming_race_urls() -> list[str]:
+    """スポーツエントリー running races on the site that are not over yet (the ones the /running/ table compares)."""
+    today = datetime.now(JST).date().isoformat()
+    with connect() as conn:
+        return [r[0] for r in conn.execute(
+            "SELECT official_url FROM events WHERE source_id = 'sportsentry' AND subcategory = 'running'"
+            " AND coalesce(end_date, start_date) >= ?", (today,))]
+
+
+def update_race_details(urls: set[str]) -> int:
+    """Read the race pages not read in the last SE_DETAIL_REFRESH_DAYS days; returns how many were read."""
+    since = (datetime.now(JST) - timedelta(days=SE_DETAIL_REFRESH_DAYS)).strftime("%Y-%m-%d %H:%M:%S")
+    with connect() as conn:
+        fresh = {r[0] for r in conn.execute("SELECT url FROM race_details WHERE fetched_at >= ?", (since,))}
+    todo = sorted(u for u in urls if u not in fresh)[:SE_DETAIL_MAX]
+    done = 0
+    for url in todo:
+        if not http.allowed(url):
+            continue
+        try:
+            d = parse_race_page(http.get(url, delay=SE_DETAIL_DELAY).text)
+        except Exception as e:  # noqa: BLE001 - one bad page should not stop the rest
+            status = getattr(getattr(e, "response", None), "status_code", None)
+            if status in (403, 429):
+                raise  # refused or told to slow down: stop instead of pushing on
+            continue
+        with connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO race_details (url, items_json, kinds, deadline, fetched_at)"
+                " VALUES (?, ?, ?, ?, ?)",
+                (url, json.dumps(d["items"], ensure_ascii=False), json.dumps(d["kinds"], ensure_ascii=False), d["deadline"],
+                 datetime.now(JST).strftime("%Y-%m-%d %H:%M:%S")))
+        done += 1
+    return done
 
 
 # ---------------------------------------------------------------- Peatix

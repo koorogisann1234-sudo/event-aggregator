@@ -63,7 +63,8 @@
       <p class="hero-meta"><span class="led" aria-hidden="true"></span>いま <strong>{{ events|length }}</strong> 件を掲載しています</p>
       <p class="hero-lead">{{ page.lead }}</p>
       {% if page.text %}<p class="page-text">{{ page.text }}</p>{% endif %}
-      {% if page.get("genre") == "experience" %}{% for name, path, n in browse["guide"] %}<p class="guide-link"><a href="{{ base }}{{ path }}">{{ name }}<span class="guide-link-sub">{{ browse["guide_sub"].get(path) or "料金・駅・受け取りまでの日数を%d教室で"|format(n) }}</span></a></p>{% endfor %}{% endif %}
+      {% if page.get("genre") == "sports" and browse.get("running") %}{% set rp, rn = browse["running"] %}<p class="guide-link"><a href="{{ base }}{{ rp }}">ランニング大会を比べる<span class="guide-link-sub">参加費・距離・受付状況を{{ rn }}大会で</span></a></p>{% endif %}
+      {% if page.get("genre") == "experience" %}{% for name, path, n in browse["guide"] if path != (browse.get("running") or ("",))[0] %}<p class="guide-link"><a href="{{ base }}{{ path }}">{{ name }}<span class="guide-link-sub">{{ browse["guide_sub"].get(path) or "料金・駅・受け取りまでの日数を%d教室で"|format(n) }}</span></a></p>{% endfor %}{% endif %}
       {% if page.facts %}<ul class="page-facts">{% for label, v in page.facts %}<li>{{ label }}<span class="n">{{ v }}</span></li>{% endfor %}</ul>{% endif %}
       {% else %}
       {# One small line, as on the big event sites: tells search engines and first-time visitors what this is, and leaves the screen to the events. #}

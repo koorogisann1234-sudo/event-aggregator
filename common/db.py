@@ -51,6 +51,15 @@ CREATE TABLE IF NOT EXISTS peatix_seen (
     seen_at   TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- スポーツエントリー race pages: entry items (fee, start time, closed or not) and the entry deadline
+CREATE TABLE IF NOT EXISTS race_details (
+    url         TEXT PRIMARY KEY,   -- = events.official_url
+    items_json  TEXT NOT NULL,      -- [{name, fee, fee_text, start, closed, soon}]
+    kinds       TEXT,               -- JSON: the site's kinds, e.g. ["マラソン大会・ランニング", "10Km", "5Km未満"]
+    deadline    TEXT,               -- YYYY-MM-DD, end of the entry period when the page states one
+    fetched_at  TEXT NOT NULL       -- JST
+);
+
 CREATE INDEX IF NOT EXISTS idx_events_dedupe ON events(title, start_date, venue);
 CREATE INDEX IF NOT EXISTS idx_events_start ON events(start_date);
 """
