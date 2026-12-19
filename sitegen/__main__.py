@@ -77,7 +77,7 @@ RACE_DISTANCES = [  # (label on the site, kinds on スポーツエントリー, 
 _RACE_CHILD = re.compile(r"キッズ|小学|中学|高校|中高生|親子|子ども|子供|こども|ジュニア|未就学|幼児|障が|障害|伴走")
 
 
-def _race_details() -> dict[str, dict]:
+def _race_details(today: date) -> dict[str, dict]:
     """スポーツエントリー race pages read on the Mac (race_details): distances, lowest adult fee, start, entry status."""
     out = {}
     with connect() as conn:
@@ -91,7 +91,9 @@ def _race_details() -> dict[str, dict]:
         names = " ".join(x["name"] for x in items)
         dist = [label for label, ks, words in RACE_DISTANCES
                 if any(k.lower() in kinds for k in ks) or re.search(words, names, re.I)]
-        open_items = [x for x in items if not x["closed"]]
+        # the pages are read only now and then: once the deadline has passed, entry is closed whatever the page said then
+        over = bool(r["deadline"]) and r["deadline"] < today.isoformat()
+        open_items = [] if over else [x for x in items if not x["closed"]]
         # fee: the cheapest adult entry that is still open (children's, family and support entries left out)
         pool = [x for x in (open_items or items) if x["fee"] is not None]
         adult = [x for x in pool if not _RACE_CHILD.search(x["name"])] or pool
@@ -113,7 +115,7 @@ def load_events(today: date) -> list[dict]:
     sub_label = {s["id"]: s["label"] for c in genres["categories"] for s in c["subcategories"]}
     src_name = {s["id"]: s["name"] for s in load_sources(enabled_only=False)}
 
-    races = _race_details()
+    races = _race_details(today)
     events = []
     with connect() as conn:
         for r in conn.execute("SELECT * FROM events"):
