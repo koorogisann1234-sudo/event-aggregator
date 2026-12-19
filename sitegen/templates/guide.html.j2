@@ -30,6 +30,7 @@
   <p class="updated">{{ built_at }} 更新</p>
 </header>
 
+{% macro price(m) %}{% if m.endswith("から") %}{{ m[:-2] }}<small>から</small>{% else %}{{ m }}{% endif %}{% endmacro %}
 {% macro ask() %}<span class="g-ask">公式で確認</span>{% endmacro %}
 {% macro way(w) %}{% if w %}<strong class="g-price">{{ w.total or w.price }}</strong>{% if w.total and w.total != w.price %}<span class="g-sub">体験{{ w.price }}＋焼成費</span>{% elif not w.total %}<span class="g-sub">焼成費は公式で確認</span>{% endif %}{% if w.time %}<span class="g-sub">{{ w.time }}</span>{% endif %}{% else %}<span class="g-none">なし</span>{% endif %}{% endmacro %}
 <main class="wrap guide">
@@ -58,10 +59,10 @@
     {% for label, items in page.areas if items %}
     <tbody role="rowgroup">
       <tr class="g-area" role="row"><th colspan="{{ page.columns|length + 1 }}" scope="rowgroup" role="rowheader">{{ label }}</th></tr>
-      {% for x in items %}
-      <tr id="{{ x.id }}" role="row">
-        <th scope="row" role="rowheader"><a href="#{{ x.id }}-more">{{ x.name }}</a><span class="g-sub">{{ x.station }}</span></th>
-        {% for c in page.columns %}{% set v = x[c.key] %}<td role="cell" data-l="{{ c.label }}">{% if not v %}{{ ask() }}{% elif v is mapping %}<strong class="g-price">{{ v.main }}</strong>{% if v.sub %}<span class="g-sub">{{ v.sub }}</span>{% endif %}{% else %}<span class="g-line">{{ v }}</span>{% endif %}</td>
+      {% for x in items %}{% set pk = page.picks|selectattr("item", "equalto", x.id)|first %}
+      <tr id="{{ x.id }}" role="row"{% if pk %} class="is-pick"{% endif %}>
+        <th scope="row" role="rowheader">{% if pk %}<span class="g-badge">{{ pk.label }}</span>{% endif %}<a href="#{{ x.id }}-more">{{ x.name }}</a><span class="g-sub">{{ x.station }}</span></th>
+        {% for c in page.columns %}{% set v = x[c.key] %}<td role="cell" data-l="{{ c.label }}">{% if not v %}{{ ask() }}{% elif v is mapping %}<strong class="g-price">{{ price(v.main) }}</strong>{% if v.sub %}<span class="g-sub">{{ v.sub }}</span>{% endif %}{% else %}<span class="g-line">{{ v }}</span>{% endif %}</td>
         {% endfor %}
       </tr>
       {% endfor %}

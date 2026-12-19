@@ -498,18 +498,28 @@ a.ph-credit:hover { text-decoration: underline; }
 .guide-picks dd { margin: 0; }
 .guide-picks dd a { font-weight: 700; }
 .guide-picks dd span { display: block; color: var(--muted); font-size: .92rem; }
-.guide-table { width: 100%; border-collapse: collapse; background: var(--panel); font-size: .88rem; line-height: 1.6; }
-.guide-table th, .guide-table td { padding: 12px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
-.guide-table thead th { color: var(--muted); font-size: .82rem; white-space: nowrap; }
-.guide-table .g-area th { padding: 8px 12px; background: var(--soft); font-family: var(--disp); font-size: .92rem; }
-.guide-table tbody th { width: 23%; font-size: .95rem; }
+/* Comparison table, after the big review sites (mybest and the like): a tinted header row, a calm name column,
+   the price as the loudest thing in each row, "公式で確認" as a grey tag, and the picks marked with a badge. */
+.guide-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); font-size: .92rem; line-height: 1.65; }
+.guide-table th, .guide-table td { padding: 14px 14px; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+.guide-table thead th { padding: 10px 14px; border-bottom: 2px solid var(--accent); background: #eef3ff; color: #1d3f9a; font-family: var(--disp); font-size: .82rem; font-weight: 700; white-space: nowrap; }
+.guide-table .g-area th { padding: 7px 14px; border-left: 4px solid var(--accent); background: #f4f6fa; color: var(--ink); font-family: var(--disp); font-size: .9rem; }
+.guide-table tbody th { width: 22%; background: #fafbfd; font-size: 1rem; }
+.guide-table tbody th a { font-family: var(--disp); font-weight: 700; text-decoration: none; }
+.guide-table tbody th a:hover { text-decoration: underline; }
+.guide-table tbody tr:last-child > * { border-bottom: 0; }
+.guide-table tbody tr[id]:hover > * { background: #f7f9ff; }
+.guide-table tr.is-pick > th { box-shadow: inset 4px 0 0 var(--accent); }
+.g-badge { display: block; width: fit-content; margin: 0 0 6px; padding: 1px 9px; border-radius: 999px; background: var(--accent); color: #fff; font-family: var(--disp); font-size: .72rem; font-weight: 700; line-height: 1.7; }
 .guide-table td:nth-child(4) { width: 19%; }
 .guide-table tr[id], .guide-more li { scroll-margin-top: 80px; }
-.guide-table tr:target { background: #eaf0ff; }
-.g-price { display: block; font-size: 1.05rem; white-space: nowrap; }
-.g-sub { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; }
+.guide-table tr:target > * { background: #eaf0ff; }
+.g-price { display: block; color: var(--ink); font-family: var(--num); font-size: 1.3rem; font-weight: 700; line-height: 1.3; white-space: nowrap; }
+.g-price small { margin-left: 2px; font-family: var(--disp); font-size: .72rem; font-weight: 700; color: var(--muted); }
+.g-sub { display: block; margin-top: 3px; color: var(--dim); font-size: .8rem; font-weight: 400; line-height: 1.55; }
 .g-line { display: block; }
-.g-ask, .g-none { color: var(--dim); }
+.g-ask { display: inline-block; padding: 1px 8px; border-radius: 4px; background: #eef0f3; color: var(--dim); font-size: .78rem; white-space: nowrap; }
+.g-none { color: var(--dim); }
 .guide-text { max-width: 44em; }
 .guide-more { list-style: none; margin: 0; padding: 0; }
 .guide-more li { padding: 16px 0; border-top: 1px solid var(--line); }
@@ -527,16 +537,23 @@ a.ph-credit:hover { text-decoration: underline; }
 @media (max-width: 960px) {
   .guide-picks div { grid-template-columns: 1fr; }
   .guide-table, .guide-table tbody, .guide-table tr, .guide-table th, .guide-table td { display: block; width: auto !important; }
-  .guide-table { background: none; }
+  .guide-table { border: 0; border-radius: 0; overflow: visible; background: none; }
   .guide-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .guide-table th, .guide-table td { border: 0; padding: 0; }
-  .guide-table .g-area { margin: 20px 0 8px; }
-  .guide-table tr[id] { margin: 0 0 12px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
-  .guide-table tr[id] th { margin-bottom: 8px; font-size: 1.05rem; }
-  .guide-table tr[id] td { display: grid; grid-template-columns: 7em 1fr; padding: 7px 0; border-top: 1px solid var(--rule); }
-  .guide-table tr[id] td::before { content: attr(data-l); grid-row: 1 / span 4; color: var(--muted); font-size: .82rem; }
+  .guide-table th, .guide-table td { border: 0; padding: 0; background: none; }
+  .guide-table .g-area { margin: 22px 0 10px; }
+  .guide-table .g-area th { border-radius: 4px; }
+  .guide-table tr[id] { margin: 0 0 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+  .guide-table tr.is-pick { border-color: var(--accent); }
+  .guide-table tr[id] > th { margin: 0; padding: 12px 16px; border-bottom: 1px solid var(--rule); background: #f6f8fc; box-shadow: none; font-size: 1.08rem; }
+  .guide-table tr.is-pick > th { background: #eef3ff; }
+  .guide-table tr[id] td { display: grid; grid-template-columns: 6.5em 1fr; margin: 0 16px; padding: 9px 0; border-top: 1px solid var(--rule); }
+  .guide-table tr[id] > th + td { border-top: 0; }
+  .guide-table tr[id] td::before { content: attr(data-l); grid-row: 1 / span 4; color: var(--dim); font-size: .8rem; font-weight: 700; padding-top: 2px; }
   .guide-table tr[id] td > * { grid-column: 2; }
-  .guide-table tr:target { background: #eaf0ff; }
+  .guide-table tr[id] td > .g-ask { justify-self: start; }
+  .guide-table tr[id]:hover > * { background: none; }
+  .guide-table tr:target { box-shadow: 0 0 0 2px var(--accent); }
+  .guide-table tr:target > * { background: none; }
 }
 
 /* Ask your own AI about the listed events */
