@@ -49,6 +49,14 @@ jobs:
         run: |
           if [ -n "$TOKEN" ] && [ -d sitegen/dist-moved ]; then echo "on=yes" >> "$GITHUB_OUTPUT"; else echo "on=no" >> "$GITHUB_OUTPUT"; fi
 
+      # IndexNow tells Bing and others which pages changed. It never stops the update.
+      - name: Find changed pages (IndexNow)
+        if: steps.cf.outputs.on == 'yes'
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: python3 scripts/indexnow.py prepare
+
       - name: Publish to Cloudflare Pages
         if: steps.cf.outputs.on == 'yes'
         uses: cloudflare/wrangler-action@v3
@@ -56,6 +64,13 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: pages deploy sitegen/dist --project-name=shutoken-event --branch=main --commit-dirty=true
+
+      - name: Send changed pages (IndexNow)
+        if: steps.cf.outputs.on == 'yes'
+        continue-on-error: true
+        env:
+          INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
+        run: python3 scripts/indexnow.py submit
 
       - uses: actions/configure-pages@v5
 
