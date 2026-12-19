@@ -624,3 +624,157 @@ guides:
         a: 作れます。Debut icci 代官山は1人での参加も受け付けています。ステアクラフトは1日1組（2名まで）のマンツーマンなので、1人でゆっくり作れます。
       - q: 予約はいる？
         a: どこも予約してから行くのが基本です。代官山のicciやついぶ東京工房は、空いていれば当日の予約もできます。goutte d'orは、当日や連絡なしのキャンセルに全額かかります。
+
+  - id: perfume
+    name: 香水作り
+    h1: 東京・横浜の香水作り・調香体験を比べる
+    title: 香水作り・調香体験を東京・横浜で比較｜料金・量・所要時間・肌に付けられるか
+    description: 東京・横浜で自分だけの香水やフレグランスを作れる店を、料金と量、選べる香りの数、所要時間、肌に付けられるか、予約の方法で比べられます。
+    lead: 同じ「香水作り」でも、量は20mlから50mlまで、時間は30分から2時間まで違います。肌ではなく、服や布に付けるものを作る店も多いので、使い方も並べました。
+    unit: お店
+    table_note: 金額は1人分の税込みで、香水（フレグランス）を作る一番安いプランの額です。
+    link_sub: 料金・量・使い方を並べて
+    events_h: これから開かれる、ものづくりのイベント
+    event_words: 香水|調香|フレグランス|アロマ
+    event_subs: [craft]
+    columns:
+      - {key: price, label: 料金と量}
+      - {key: scents, label: 選べる香り}
+      - {key: time, label: 所要時間}
+      - {key: use, label: 使い方}
+      - {key: book, label: 予約}
+    voice: 私なら、横浜赤レンガ倉庫のMY ONLY FRAGRANCEを選びます。この店にはまだ行ったことがありませんが、横浜の観光と合わせて寄れて、約30分で作れ、量のわりに手頃なのが良いところです。以前、別のお店で恋人と香水を作りました。好きな香りを選べて思い出にも残るので、楽しいと思います。
+    picks:
+      - label: 短い時間で作るなら
+        item: mofr-yokohama
+        text: 約30分で、50mlを6,500円から作れます。横浜赤レンガ倉庫の中にあるので、観光の途中に寄れます。
+      - label: 2人で手頃に作るなら
+        item: sokun
+        text: 2人用のライトプランは、20mlずつで2人合わせて10,000円。50分で、一組ずつの案内です。
+      - label: じっくり香りを選ぶなら
+        item: magnolia
+        text: 約80種類の香料から12〜15種類を選んで、90〜120分かけて自分で調香します。
+    items:
+      - id: danda
+        name: D.Anda 浅草吾妻橋店
+        place: 東京都墨田区東駒形
+        area: tokyo
+        station: 本所吾妻橋駅から徒歩4分、浅草駅から徒歩10分
+        price: {main: "7,000円", sub: "30ml。香料100種類のプランは8,500円"}
+        scents: 80種類
+        time: 約90分
+        book: 予約制。1人でも参加できる
+        note: 香りの濃さはオードパルファンで、作ったその日に持ち帰れます。付き添いだけの入店はできないので、2人で行くなら2人とも作ります。キャンセルは料金の100%がかかります。上野（稲荷町）にも店があります。
+        url: https://www.d-andamiro.com/plans
+        checked: 2026-12-19
+      - id: ann
+        name: Atelier ann 浅草
+        place: 東京都台東区浅草
+        area: tokyo
+        station: 浅草駅（東武線）から徒歩6分、（銀座線）から徒歩7分
+        price: {main: "6,050円", sub: "50ml"}
+        scents: 37種類から最大5種類
+        time: 50分
+        use: 服や布に付ける（肌には使えない）
+        book: 前日までにWebで。当日の空きはInstagramで確認
+        note: 作るのは、服やカーテンなどに吹きかけるファブリックミストです。香りに名前を付けてラベルにし、配合を書いたレシピカードと一緒にその場で受け取れます。表参道にも店があり、料金は同じです。
+        url: https://annfragrance.com/pages/atelier-ann
+        checked: 2026-12-19
+      - id: magnolia
+        name: Magnolia Fragrance 表参道店
+        place: 東京都渋谷区神宮前
+        area: tokyo
+        station: 表参道駅A2出口から徒歩5分
+        price: {main: "7,590円", sub: "25ml。50mlで飲み物と小菓子付きは10,560円"}
+        scents: 約80種類から12〜15種類（高いコースは約100種類）
+        time: 90〜120分
+        book: 予約して行く
+        note: スポイトとメスシリンダーを使って、自分で調香します。香水のほかに、部屋用のフレグランスやヘアオイルも作れます。作ったその日に持ち帰れます。
+        url: https://www.magnoliafragrance.com/pages/copy-of-%E3%82%AA%E3%83%AA%E3%82%B8%E3%83%8A%E3%83%AB%E9%A6%99%E6%B0%B4%E4%BD%9C%E3%82%8A-%E8%AA%BF%E9%A6%99%E4%BD%93%E9%A8%93-1
+        checked: 2026-12-19
+      - id: finca
+        name: FINCA 新宿店
+        place: 東京都新宿区新宿
+        area: tokyo
+        station: 新宿三丁目駅C7出口から徒歩7分
+        price: {main: "6,600円", sub: "50ml"}
+        scents: 30種類から3種類
+        time: 40〜50分
+        use: 服や部屋に使う（肌に付ける香水ではない）
+        book: 30日前から。当日は電話で
+        note: 液に色を付けたり、ラベルに文字をスタンプしたりと、見た目も作り込めます。箱に詰めて、その日に渡してくれます。2026年11月20日に値上げした後の料金です。
+        url: https://kaoribarfinca.jp/news01/2818/
+        checked: 2026-12-19
+      - id: sokun
+        name: Sokun
+        place: 東京都新宿区神楽坂
+        area: tokyo
+        station: 飯田橋駅B3出口から徒歩3分、JR西口から徒歩5分
+        price: {main: "5,000円", sub: "20ml。2人用で2人合わせて10,000円。1人なら30mlで9,000円"}
+        scents: 42種類（1人用は75種類）
+        time: 50分（1人用は90分）
+        use: 服や布に付ける（肌はすすめていない）
+        book: 公式サイトから予約。一組ずつ案内
+        note: 神楽坂にある、一組ずつ案内する店です。香りは最大9種類まで選べます。付き添いだけの入店はできません。当日のキャンセルは料金の100%がかかります。
+        url: https://reserve.sokun-perfume.com/ja
+        checked: 2026-12-19
+      - id: fougeres
+        name: FOUGÈRES FRAGRANCE
+        place: 東京都台東区松が谷
+        area: tokyo
+        station: 浅草と上野の間。駅からの行き方は公式で確認
+        price: {main: "9,800円", sub: "30ml。60mlは16,000円"}
+        scents: 80種類（高いプランは100種類）
+        time: 約90分
+        book: 完全予約制。1グループずつ案内
+        note: 調香師が割合を提案し、それに沿って自分で調香します。ほかのお客さんを気にせず作れます。子どもも体験できます。
+        url: https://fougeres-fragrance.jp/menu/
+        checked: 2026-12-19
+      - id: mofr-harajuku
+        name: MY ONLY FRAGRANCE 原宿店
+        place: 東京都渋谷区神宮前（ラフォーレ原宿）
+        area: tokyo
+        station: 明治神宮前駅5番出口から徒歩2分、原宿駅から徒歩5分
+        price: {main: "6,500円から", sub: "50ml。100mlは8,000円から"}
+        scents: 数十種類から数種類
+        time: 約30分
+        use: 服や布に付ける（肌には使えない）
+        book: LINEで予約
+        note: 好きな香りを直感で選び、アドバイザーと相談しながら調合します。東京スカイツリータウンのソラマチにも店があります。予約の変更とキャンセルは前日までです。
+        url: https://myonlyfragrance.com/
+        checked: 2026-12-19
+      - id: mofr-yokohama
+        name: MY ONLY FRAGRANCE 横浜店
+        place: 神奈川県横浜市中区（横浜赤レンガ倉庫2号館）
+        area: kanagawa
+        station: 馬車道駅・日本大通り駅から徒歩10分
+        price: {main: "6,500円から", sub: "50ml。100mlは8,000円から"}
+        scents: 数十種類から数種類
+        time: 約30分
+        use: 服や布に付ける（肌には使えない）
+        book: LINEで予約
+        note: 横浜赤レンガ倉庫2号館の2階にあり、夜20時まで開いています。部屋に置くディフューザーは6,000円から作れます。
+        url: https://myonlyfragrance.com/
+        checked: 2026-12-19
+      - id: gluck
+        name: KAORICREATE GLÜCK YOKOHAMA
+        place: 神奈川県横浜市中区山下町
+        area: kanagawa
+        station: 石川町駅から徒歩約8分
+        price: {main: "5,000円", sub: "量は公式で確認"}
+        scents: 18種類
+        time: 約90分
+        use: 服や布に付ける（肌には使わない）
+        book: 当日の1時間前まで。17時以降は直接連絡
+        note: 布用のフレグランスか、部屋に置くディフューザーのどちらかを作れます。予約サイトの予約は仮予約です。休みは不定休です。
+        url: https://www.kohsuiclub.com/gluck
+        checked: 2026-12-19
+    tips:
+      - q: 作った香水は、肌に付けられる？
+        a: 付けられない店が多いので、予約の前に確かめてください。表の9店のうち6店は、服や布、部屋に使うものとして案内しています。残りの3店は、公式ページで肌に付けてよいかを確認できませんでした。
+      - q: その日に持ち帰れる？
+        a: D.Anda、Atelier ann、Magnolia Fragrance、FINCAは、その日に持ち帰れると公式ページに書いています。D.Andaによると、すぐに使えますが、2週間ほど置くと香りがなじみます。
+      - q: 好きな香水と同じ香りを作れる？
+        a: 香りの再現は断っている店があります。SokunとMY ONLY FRAGRANCEは受けていません。FOUGÈRES FRAGRANCEと、Magnolia Fragranceのこだわり調香のコース（50mlで12,980円）は、再現の相談も受けています。
+      - q: 行く前に気をつけることは？
+        a: 香水や、香りの強いボディクリームは付けずに行きましょう。香りを選ぶときに、違いがわかりにくくなります。
