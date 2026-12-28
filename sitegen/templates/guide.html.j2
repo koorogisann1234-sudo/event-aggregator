@@ -19,10 +19,7 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=M+PLUS+1:wght@700;800&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap"></noscript>
   <link rel="stylesheet" href="{{ base }}static/style.css?v={{ build_id }}">
-  {% if ga4 %}
-  <script async src="https://www.googletagmanager.com/gtag/js?id={{ ga4 }}"></script>
-  <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag("js", new Date()); gtag("config", "{{ ga4 }}");</script>
-  {% endif %}
+  {% include "_analytics.html.j2" %}
 </head>
 <body>
 <header class="topbar">

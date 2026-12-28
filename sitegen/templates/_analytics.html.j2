@@ -1,0 +1,37 @@
+{# Google Analytics. Opening any page once with ?measure=off stops counting this browser (for the owner's phone, whose
+   IP address keeps changing); ?measure=on counts it again. app.js already copes with a missing gtag. #}
+{% if ga4 %}
+  <script>
+    (function () {
+      var key = "measure-off", off = false, url = new URL(location.href), ask = url.searchParams.get("measure");
+      try {
+        if (ask === "off") localStorage.setItem(key, "1");
+        if (ask === "on") localStorage.removeItem(key);
+        off = localStorage.getItem(key) === "1";
+      } catch (e) {}
+      if (ask === "off" || ask === "on") {
+        // take it out of the address, so that sharing the page does not switch off someone else's browser
+        url.searchParams.delete("measure");
+        history.replaceState(null, "", url);
+        document.addEventListener("DOMContentLoaded", function () {
+          var note = document.createElement("p");
+          note.setAttribute("role", "status");
+          note.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:999;margin:0 auto;max-width:480px;padding:14px 16px;border-radius:8px;background:#1f2937;color:#fff;font-size:15px;line-height:1.6;text-align:center";
+          note.textContent = off ? "このブラウザの訪問は、計測されなくなりました。"
+            : ask === "on" ? "このブラウザの訪問を、また計測します。" : "設定を保存できませんでした。プライベートブラウズを解除して、もう一度開いてください。";
+          document.body.appendChild(note);
+          setTimeout(function () { note.remove(); }, 8000);
+        });
+      }
+      if (off) return;
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", "{{ ga4 }}");
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id={{ ga4 }}";
+      document.head.appendChild(s);
+    })();
+  </script>
+{% endif %}
