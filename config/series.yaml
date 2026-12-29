@@ -26,6 +26,7 @@ organizers:
   - {name: OGAWA TRAIL FESTIVAL, words: "OGAWA TRAIL"}
   - {name: 柏の葉のマラソン, words: "柏の葉"}
   - {name: 年末走り納めマラソン, words: "走り納め"}
+  - {name: BOSO サイクリング・ツーリング, words: "^BOSO(サイクリング|ツーリング)"}
 
 # まとめの対象でなくても、タイトルにこれがあれば「記録会」にする
 record_words: "記録会|月例|マンスリー|ウィークデー|シューズトライアル|赤羽トライアル"

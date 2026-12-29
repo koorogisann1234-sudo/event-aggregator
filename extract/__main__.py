@@ -127,15 +127,24 @@ def run_rules(limit: int | None) -> None:
 
 
 def recheck() -> None:
-    """Re-apply scope rules (included open-data orgs, off-target titles) to everything already stored."""
+    """Re-apply the rules (included open-data orgs, off-target titles, kinds of sport) to everything already stored."""
     from common.config import load_sources
 
     src = {s["id"]: s for s in load_sources(enabled_only=False)}
     include = set(src["tokyo_opendata"].get("include_orgs") or [])
     counts = defaultdict(int)
+    kinds = 0
     with connect() as conn:
         for cand in conn.execute("SELECT * FROM candidates WHERE status IN ('new', 'extracted')").fetchall():
             reason = None
+            raw = json.loads(cand["raw_json"] or "{}")
+            if rules.entry_period_as_date(cand["source_id"], raw):
+                reason = "insufficient_info: 開催日が一覧になく、申込期間を開催日と読み違えていた"
+            elif cand["source_id"] == "sportsentry":
+                changed = conn.execute(
+                    "UPDATE events SET category = 'sports', subcategory = ?1 WHERE candidate_id = ?2 AND subcategory IS NOT ?1",
+                    (rules.sportsentry_subcategory(cand["title"] or "", raw.get("sport_category") or ""), cand["id"])).rowcount
+                kinds += changed
             if cand["source_id"] == "tokyo_opendata" and include:
                 org = json.loads(cand["raw_json"] or "{}").get("org", "")
                 if org not in include:
@@ -150,7 +159,7 @@ def recheck() -> None:
                 conn.execute("DELETE FROM events WHERE candidate_id = ?", (cand["id"],))
                 store.mark(conn, cand["id"], "rejected", f"{reason} [recheck]")
                 counts[reason.split(":")[0]] += 1
-    print("除外:", dict(counts))
+    print("除外:", dict(counts), f"種類の付け直し: {kinds}件")
 
 
 SCRUB_KEYS = ("description", "summary")

@@ -9,6 +9,8 @@ categories:
       - {id: walking, label: ウォーキング, examples: [ウォーキング大会, ツーデーウオーク, 街歩き]}
       - {id: yoga, label: ヨガ・マインドフルネス, examples: [屋外ヨガ, SUPヨガ, 瞑想会]}
       - {id: cycling, label: 自転車・トライアスロン, examples: [ロングライド, ヒルクライム]}
+      - {id: rogaining, label: ロゲイニング, examples: [フォトロゲイニング, ロゲイン]}
+      - {id: ball_games, label: テニス・ゴルフなど, examples: [テニス大会, スカッシュ, ゴルフコンペ]}
       - {id: outdoor, label: アウトドア・アクティビティ, examples: [SUP, カヌー, ボルダリング, 登山]}
       - {id: watching, label: 観戦, examples: [Jリーグ, Bリーグ, プロ野球, ラグビー, 格闘技]}
       - {id: trial, label: 体験会・お試し, examples: [新スポーツ体験会, ジムの無料イベント]}

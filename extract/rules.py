@@ -70,11 +70,34 @@ def off_target(title: str) -> str | None:
     return word
 
 
+def _has_word(word: str, text: str) -> bool:
+    """Latin words must stand alone: "SUP" is not in "Super" or "supported"."""
+    if re.fullmatch(r"[A-Za-z][A-Za-z ]*", word):
+        return bool(re.search(rf"(?<![A-Za-z]){re.escape(word)}(?![A-Za-z])", text, re.I))
+    return word.lower() in text.lower()
+
+
 def _subcategory(text: str) -> str | None:
     for sub, words in RULES["subcategories"].items():
-        if any(w.lower() in text.lower() for w in words):
+        if any(_has_word(w, text) for w in words):
             return sub
     return None
+
+
+def sportsentry_subcategory(title: str, sport_category: str) -> str | None:
+    """Kind of a スポーツエントリー event: its title first, then the site's own category. None = just "sports"."""
+    sub = _subcategory(title)
+    if sub is None or SUB_TO_CAT.get(sub) != "sports":
+        sub = RULES["sportsentry_categories"].get(sport_category)
+    return sub
+
+
+def entry_period_as_date(source_id: str, raw: dict) -> bool:
+    """スポーツエントリー rows whose dates are the entry period, read by mistake when the listing shows no event date.
+
+    They are recognisable by the venue, which holds the category name (the venue was read from the wrong line too).
+    """
+    return source_id == "sportsentry" and bool(raw.get("venue")) and raw["venue"] == raw.get("sport_category")
 
 
 def classify(cand: dict, today: date) -> dict:
@@ -88,8 +111,8 @@ def classify(cand: dict, today: date) -> dict:
     end = end or start
     area = _area(raw)
     sub = _subcategory(title) or _subcategory(desc)  # the title says what the event is; descriptions wander
-    if cand["source_id"] == "sportsentry" and (sub is None or SUB_TO_CAT.get(sub) != "sports"):
-        sub = _subcategory(raw.get("sport_category") or "") or "trial"  # every sportsentry event is a sport
+    if cand["source_id"] == "sportsentry":
+        sub = sportsentry_subcategory(title, raw.get("sport_category") or "")
     if cand["source_id"] in ("jleague", "bleague"):
         sub = "watching"  # league home games
     price = (raw.get("price") or "").strip()
@@ -106,7 +129,7 @@ def classify(cand: dict, today: date) -> dict:
     if cand["source_id"] in ("jleague", "bleague"):
         tags.append("watch")
 
-    if not start:
+    if not start or entry_period_as_date(cand["source_id"], raw):
         verdict, reason = "insufficient_info", "開催日が項目にない"
     elif end and date.fromisoformat(end) < today:
         verdict, reason = "past", f"終了日 {end} が過去"
@@ -140,7 +163,7 @@ def classify(cand: dict, today: date) -> dict:
         "official_url": None,
         "summary": summary,
         "area": area,
-        "category": SUB_TO_CAT.get(sub) if sub else None,
+        "category": SUB_TO_CAT.get(sub) if sub else ("sports" if cand["source_id"] == "sportsentry" else None),
         "subcategory": sub,
         "tags": tags,
     }

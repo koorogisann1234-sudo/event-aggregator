@@ -5,13 +5,14 @@ not_leisure_keywords: [相談, 説明会, 資格, 国家資格, 商談, 就活, 
 
 subcategories:
   fitness_race: [HYROX, ハイロックス, スパルタン, 障害物]
+  rogaining: [ロゲイニング, ロゲイン]
   running: [マラソン, ランニング, ラン大会, トレラン]
   walking: [ウォーキング, ウオーキング, ウォーク, ウオーク, フラワーマーチ, さいたマーチ, TOKYO WALK]
   yoga: [ヨガ, ピラティス, 瞑想, マインドフルネス]
-  cycling: [サイクリング, 自転車, ロングライド, トライアスロン]
+  cycling: [サイクリング, 自転車, ロングライド, トライアスロン, ポタリング, ヒルクライム, クリテリウム, シクロクロス, エンデューロ, ブルベ, BRM, MTB]
   outdoor: [SUP, カヌー, ボルダリング, クライミング, 登山, ハイキング]
   watching: [観戦, 試合, リーグ戦]
-  new_sports: [ピックルボール, モルック, ボッチャ, スケボー, スケートボード]
+  new_sports: [ピックルボール, ピックル, Pickle, モルック, ボッチャ, スケボー, スケートボード]
   trial: [スポーツ体験, 体験会, スポ会, 運動教室, 体操]
   food_fes: [フードフェス, 肉フェス, 餃子, ラーメン, カレー, グルメ, 料理会, 肉寿司, 食べ放題, 食べ飲み放題]
   alcohol: [ビール, 日本酒, ワイン, 酒蔵, ウイスキー]
@@ -38,6 +39,32 @@ subcategories:
   animals_nature: [譲渡会, 保護猫, 保護犬, ホタル, 紅葉, ライトアップ, ローズ, ROSE, バラ, 花まつり, フラワー, にゃん, 猫]
   tech: [eスポーツ, e-スポーツ, ゲーム大会, ハッカソン, プログラミング, Python, Ruby, AI, WordPress, ロブロックス, Roblox, メタバース, XR]
   learning: [コンサート, 語り部, まち歩き, 講座, 講演, セミナー, 勉強会, 公開講座, トーク, ワークショップ, 市民大学]
+
+# スポーツエントリーの分類 -> 種類。大会名で決まらないときに使う。ここにない分類（その他など）は種類なしになる。
+# 「体験会・お試し」に入れてはいけない（2026-12-29：200km の自転車イベントや選手権が体験会と表示されていた）。
+# ツアー・旅行は、これまで載ったものがすべて自転車の旅だった。
+sportsentry_categories:
+  マラソン・ランニング: running
+  ランイベント・練習会: running
+  サイクルイベント: cycling
+  ツアー・旅行: cycling
+  トライアスロン: cycling
+  アクアスロン: cycling
+  BMX: cycling
+  ロゲイニング: rogaining
+  オリエンテーリング: rogaining
+  ウォーキング: walking
+  テニス: ball_games
+  スカッシュ: ball_games
+  ゴルフ: ball_games
+  サッカー・フットサル: ball_games
+  野球: ball_games
+  アウトドア: outdoor
+  アドベンチャー: outdoor
+  カヌー＆シーカヤック: outdoor
+  SUP & SURF: outdoor
+  マリンスポーツ: outdoor
+  ウィンタースポーツ: outdoor
 
 # Rules engine never writes summaries from organiser text (copyright),
 # except for municipal open data, whose description is published as open data.

@@ -58,7 +58,9 @@ def _parse_se_block(block: str) -> dict | None:
     pref = _clean(re.search(r'detailSingle__Title--Place[^>]*>(.*?)</p>', block, re.S).group(1)) \
         if "detailSingle__Title--Place" in block else ""
     cat = re.search(r'class="mainCategory"><p>(.*?)</p>', block, re.S)
-    date_i = next((i for i, t in enumerate(tokens) if _SE_DATE.search(t)), None)
+    entry_i = next((i for i, t in enumerate(tokens) if t.startswith("[エントリー]")), len(tokens))
+    # only before the entry period: some events write the date in words or in English, and the period is not the date
+    date_i = next((i for i, t in enumerate(tokens[:entry_i]) if _SE_DATE.search(t)), None)
     entry = next((t for t in tokens if t.startswith("[エントリー]")), "")
     return {
         "path": m[1],

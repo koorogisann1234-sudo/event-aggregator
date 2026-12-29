@@ -276,8 +276,22 @@ def _group_series(events: list[dict]) -> list[dict]:
     return out
 
 
+def _take_turns(items: list[dict], field: str) -> list[dict]:
+    """One from each group in turn (groups by first appearance), keeping the order inside a group."""
+    groups: dict[str, list] = {}
+    for e in items:
+        groups.setdefault(e[field], []).append(e)
+    out, queues = [], list(groups.values())
+    while queues:
+        for q in queues:
+            out.append(q.pop(0))
+        queues = [q for q in queues if q]
+    return out
+
+
 def _mix_genres(events: list[dict], today: date) -> list[dict]:
-    """Within each day, take genres in turn (running, food, running, art, ...) instead of all races first.
+    """Within each day, take genres in turn (running, food, running, art, ...) instead of all races first,
+    and inside a genre take its kinds in turn (running, cycling, walking, ...).
 
     About 70% of events are running races, so without this the default list is wall-to-wall running.
     Long-running events (over 14 days) stay after the short ones of the same day, as before.
@@ -287,14 +301,7 @@ def _mix_genres(events: list[dict], today: date) -> list[dict]:
         return (max(start, today), (end - start).days > 14)
     out, run = [], []
     def flush():
-        by_cat: dict[str, list] = {}
-        for e in run:
-            by_cat.setdefault(e["category"], []).append(e)
-        queues = list(by_cat.values())
-        while queues:
-            for q in queues:
-                out.append(q.pop(0))
-            queues = [q for q in queues if q]
+        out.extend(_take_turns(_take_turns(run, "subcategory"), "category"))
     for e in events:
         if run and day_key(e) != day_key(run[0]):
             flush(); run = []
